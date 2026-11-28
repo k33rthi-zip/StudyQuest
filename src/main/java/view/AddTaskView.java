@@ -2,6 +2,7 @@ package view;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -36,6 +37,7 @@ import interface_adapter.sort_tasks.SortTasksController;
 public class AddTaskView extends JPanel implements AddTaskViewModelListener {
 
     private static final String FIRST_TASK_HINT = "Create your first task! Fill in the form and click Add Task.";
+    private static final Color STRIPE = new Color(232, 238, 248);
 
     private final AddTaskViewModel viewModel;
     private AddTaskController controller;
@@ -201,54 +203,68 @@ public class AddTaskView extends JPanel implements AddTaskViewModelListener {
     }
 
     private JPanel buildList() {
+        // Table body: no grid lines, soft striped rows
         taskTable.setFont(Y2KStyle.LABEL_FONT);
-        taskTable.setRowHeight(28);
-        taskTable.setShowGrid(true);
-        taskTable.setGridColor(new Color(160, 160, 160));
+        taskTable.setRowHeight(32);
+        taskTable.setShowGrid(false);
+        taskTable.setIntercellSpacing(new Dimension(0, 0));
         taskTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         taskTable.setSelectionBackground(Y2KStyle.NAVY);
         taskTable.setSelectionForeground(Color.WHITE);
         taskTable.setFillsViewportHeight(true);
-        taskTable.setAutoResizeMode(JTable.AUTO_RESIZE_LAST_COLUMN);
-        taskTable.getTableHeader().setReorderingAllowed(false);
-        taskTable.getTableHeader().setResizingAllowed(false);
-        taskTable.getTableHeader().setFont(Y2KStyle.SECTION_FONT);
-        taskTable.getTableHeader().setBackground(Y2KStyle.SILVER);
-        taskTable.getTableHeader().setBorder(Y2KStyle.raised());
+        // Spread the columns across the full width so the header reaches the right edge
+        taskTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         taskTable.getColumnModel().getColumn(0).setPreferredWidth(90);
         taskTable.getColumnModel().getColumn(1).setPreferredWidth(130);
         taskTable.getColumnModel().getColumn(2).setPreferredWidth(300);
         taskTable.getColumnModel().getColumn(3).setPreferredWidth(340);
 
-        final DefaultTableCellRenderer centered = new DefaultTableCellRenderer();
-        centered.setHorizontalAlignment(SwingConstants.CENTER);
-        taskTable.getColumnModel().getColumn(0).setCellRenderer(centered);
-        taskTable.getColumnModel().getColumn(1).setCellRenderer(centered);
+        // Priority, Due Date and Title centered; Notes left-aligned
+        taskTable.getColumnModel().getColumn(0).setCellRenderer(new RowRenderer(SwingConstants.CENTER));
+        taskTable.getColumnModel().getColumn(1).setCellRenderer(new RowRenderer(SwingConstants.CENTER));
+        taskTable.getColumnModel().getColumn(2).setCellRenderer(new RowRenderer(SwingConstants.CENTER));
+        taskTable.getColumnModel().getColumn(3).setCellRenderer(new RowRenderer(SwingConstants.LEFT));
+
+        // Header: raised Y2K buttons, centered text
+        taskTable.getTableHeader().setReorderingAllowed(false);
+        taskTable.getTableHeader().setResizingAllowed(false);
+        taskTable.getTableHeader().setPreferredSize(new Dimension(1, 34));
+        taskTable.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value,
+                                                           boolean isSelected, boolean hasFocus, int row, int column) {
+                super.getTableCellRendererComponent(table, value, false, false, row, column);
+                setHorizontalAlignment(SwingConstants.CENTER);
+                setFont(Y2KStyle.SECTION_FONT);
+                setForeground(Color.BLACK);
+                setBackground(Y2KStyle.SILVER);
+                setBorder(Y2KStyle.raised());
+                return this;
+            }
+        });
 
         final JScrollPane scroll = new JScrollPane(taskTable);
-        scroll.setColumnHeaderView(taskTable.getTableHeader());
         scroll.setBorder(Y2KStyle.sunken());
         scroll.getViewport().setBackground(Color.WHITE);
+        final JPanel corner = new JPanel();
+        corner.setBackground(Y2KStyle.SILVER);
+        scroll.setCorner(JScrollPane.UPPER_RIGHT_CORNER, corner);
 
         final JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Y2KStyle.SILVER);
         panel.setBorder(Y2KStyle.section("Task List"));
 
-        sortBox.setFont(Y2KStyle.LABEL_FONT);
+        // Sort bar: compact, left-aligned, no heavy bevel
+        sortBox.setFont(Y2KStyle.UI_FONT);
         sortBox.setBackground(Color.WHITE);
-        sortBox.setPreferredSize(new Dimension(170, 30));
-        final JPanel sortRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 4));
+        sortBox.setPreferredSize(new Dimension(150, 28));
+        final JPanel sortRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         sortRow.setBackground(Y2KStyle.SILVER);
-        sortRow.setBorder(Y2KStyle.raised());
+        sortRow.setBorder(BorderFactory.createEmptyBorder(4, 4, 10, 4));
         sortRow.add(Y2KStyle.label("Sort by:"));
         sortRow.add(sortBox);
 
-        final JPanel sortBar = new JPanel(new BorderLayout());
-        sortBar.setBackground(Y2KStyle.SILVER);
-        sortBar.setBorder(BorderFactory.createEmptyBorder(2, 0, 8, 0));
-        sortBar.add(sortRow, BorderLayout.CENTER);
-
-        panel.add(sortBar, BorderLayout.NORTH);
+        panel.add(sortRow, BorderLayout.NORTH);
         panel.add(scroll, BorderLayout.CENTER);
         return panel;
     }
@@ -305,6 +321,30 @@ public class AddTaskView extends JPanel implements AddTaskViewModelListener {
         }
         else if (tableModel.getRowCount() == 0) {
             setStatus(FIRST_TASK_HINT, false);
+        }
+    }
+
+    /**
+     * Renders table rows without grid lines: padded cells, soft alternating stripes.
+     */
+    private static final class RowRenderer extends DefaultTableCellRenderer {
+
+        private final int alignment;
+
+        RowRenderer(int alignment) {
+            this.alignment = alignment;
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                                                       boolean isSelected, boolean hasFocus, int row, int column) {
+            super.getTableCellRendererComponent(table, value, isSelected, false, row, column);
+            setHorizontalAlignment(alignment);
+            setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+            if (!isSelected) {
+                setBackground(row % 2 == 0 ? Color.WHITE : STRIPE);
+            }
+            return this;
         }
     }
 }

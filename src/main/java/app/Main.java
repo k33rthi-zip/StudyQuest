@@ -21,6 +21,7 @@ public class Main {
                     .addCompleteTaskUseCase()
                     .addSortTasksUseCase()
                     .addProfileView()
+                    .addStudyModeView()
                     .addViewAccountUseCase()
                     .build();
             application.setSize(1100, 760);

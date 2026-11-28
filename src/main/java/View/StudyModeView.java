@@ -1,5 +1,4 @@
-
-package View;
+package view;
 
 import interface_adapter.select_study_duration.SelectDurationController;
 import interface_adapter.start_study_session.StartStudySessionController;

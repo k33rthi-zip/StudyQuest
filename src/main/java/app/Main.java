@@ -23,6 +23,11 @@ public class Main {
                     .addProfileView()
                     .addStudyModeView()
                     .addViewAccountUseCase()
+                    .addSignupView()
+                    .addSignupUseCase()
+                    .addLoginView()
+                    .addLoginUseCase()
+                    .addAccountNavigation()
                     .build();
             application.setSize(1100, 760);
             application.setLocationRelativeTo(null);

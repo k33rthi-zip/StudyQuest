@@ -1,8 +1,6 @@
 package app;
 
 import java.awt.CardLayout;
-import java.util.ArrayList;
-
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
@@ -33,6 +31,23 @@ import interface_adapter.task_list.AddTaskViewModel;
 import interface_adapter.view_account.ViewAccountController;
 import interface_adapter.view_account.ViewAccountPresenter;
 import interface_adapter.view_account.ViewAccountViewModel;
+import interface_adapter.signup.SignupController;
+import interface_adapter.signup.SignupPresenter;
+import interface_adapter.signup.SignupViewModel;
+import interface_adapter.login.LoginController;
+import interface_adapter.login.LoginPresenter;
+import interface_adapter.login.LoginViewModel;
+import interface_adapter.logout.LogoutController;
+import interface_adapter.logout.LogoutPresenter;
+import use_case.signup.SignupInputBoundary;
+import use_case.signup.SignupInteractor;
+import use_case.signup.SignupOutputBoundary;
+import use_case.login.LoginInputBoundary;
+import use_case.login.LoginInteractor;
+import use_case.login.LoginOutputBoundary;
+import use_case.logout.LogoutInputBoundary;
+import use_case.logout.LogoutInteractor;
+import use_case.logout.LogoutOutputBoundary;
 import use_case.add_task.AddTaskInputBoundary;
 import use_case.add_task.AddTaskInteractor;
 import use_case.add_task.AddTaskOutputBoundary;
@@ -49,6 +64,8 @@ import use_case.start_study_session.StartStudySessionInteractor;
 import use_case.view_account.ViewAccountInputBoundary;
 import use_case.view_account.ViewAccountInteractor;
 import use_case.view_account.ViewAccountOutputBoundary;
+import view.SignupView;
+import view.LoginView;
 import view.AddTaskView;
 import view.HomeView;
 import view.ProfileView;
@@ -63,16 +80,9 @@ public class AppBuilder {
     private final InMemoryStudySessionDataAccessObject
             studySessionDataAccessObject =
             new InMemoryStudySessionDataAccessObject();
-    private final User demoUser = new User(
-            "demo_user",
-            "demo_password",
-            new StudyCharacter(100, new Wardrobe()),
-            new ArrayList<>()
-    );
-
     private final InMemoryViewAccountDataAccessObject
             userDataAccessObject =
-            new InMemoryViewAccountDataAccessObject(demoUser);
+            new InMemoryViewAccountDataAccessObject(null);
     // Placeholder character that holds the coins earned from completing tasks.
     // Swap this for the logged-in user's StudyCharacter once login is wired in.
     private final InMemoryCharacterDataAccessObject characterDataAccessObject =
@@ -85,20 +95,35 @@ public class AppBuilder {
     private AddTaskView addTaskView;
     private ViewAccountViewModel viewAccountViewModel;
     private ProfileView profileView;
+    private SignupViewModel signupViewModel;
+    private SignupView signupView;
+    private LoginViewModel loginViewModel;
+    private LoginView loginView;
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
     }
 
+
     public AppBuilder addHomeView() {
         homeView = new HomeView();
-        homeView.setTaskManagerAction(() -> cardLayout.show(cardPanel, AddTaskViewModel.VIEW_NAME));
+
+        homeView.setTaskManagerAction(() ->
+                cardLayout.show(
+                        cardPanel,
+                        AddTaskViewModel.VIEW_NAME));
+
         homeView.setStudyModeAction(() -> {
 
-            int coins = userDataAccessObject
-                    .getCurrentUser()
-                    .getCharacter()
-                    .getCoins();
+            User currentUser = userDataAccessObject.getCurrentUser();
+
+            if (currentUser == null) {
+                return;
+            }
+
+            studyMode.setUsername(currentUser.getUsername());
+
+            int coins = currentUser.getCharacter().getCoins();
 
             studyModeViewModel.getState().setCoins(coins);
 
@@ -109,10 +134,12 @@ public class AppBuilder {
                     StudyModeViewModel.VIEW_NAME
             );
         });
+
         // here call setUsername, setLogOutAction, setShopAction
         cardPanel.add(homeView, HomeView.VIEW_NAME);
         return this;
     }
+
 
     public AppBuilder addAddTaskView() {
         addTaskViewModel = new AddTaskViewModel();
@@ -126,6 +153,103 @@ public class AppBuilder {
         profileView = new ProfileView(viewAccountViewModel);
 
         cardPanel.add(profileView, ViewAccountViewModel.VIEW_NAME);
+
+        return this;
+    }
+
+    public AppBuilder addSignupView() {
+        signupViewModel = new SignupViewModel();
+        signupView = new SignupView(signupViewModel);
+
+        cardPanel.add(signupView, SignupViewModel.VIEW_NAME);
+
+        return this;
+    }
+
+    public AppBuilder addLoginView() {
+        loginViewModel = new LoginViewModel();
+        loginView = new LoginView(loginViewModel);
+
+        cardPanel.add(loginView, LoginViewModel.VIEW_NAME);
+
+        return this;
+    }
+
+    public AppBuilder addSignupUseCase() {
+        final SignupOutputBoundary outputBoundary =
+                new SignupPresenter(signupViewModel);
+
+        final SignupInputBoundary interactor =
+                new SignupInteractor(
+                        userDataAccessObject, outputBoundary);
+
+        final SignupController controller =
+                new SignupController(interactor);
+
+        signupView.setSignupController(controller);
+
+        return this;
+    }
+
+    public AppBuilder addLoginUseCase() {
+        final LoginOutputBoundary outputBoundary =
+                new LoginPresenter(loginViewModel);
+
+        final LoginInputBoundary interactor =
+                new LoginInteractor(
+                        userDataAccessObject, outputBoundary);
+
+        final LoginController controller =
+                new LoginController(interactor);
+
+        loginView.setLoginController(controller);
+
+        return this;
+    }
+
+    public AppBuilder addAccountNavigation() {
+
+        loginView.setSignupAction(() ->
+                cardLayout.show(
+                        cardPanel, SignupViewModel.VIEW_NAME));
+
+        signupView.setBackToLoginAction(() -> {
+            loginView.resetForm();
+
+            cardLayout.show(
+                    cardPanel, LoginViewModel.VIEW_NAME);
+        });
+
+        signupView.setSignupSuccessAction(() -> {
+            String username =
+                    signupViewModel.getState().getUsername();
+
+            loginView.showSignupSuccess(username);
+
+            cardLayout.show(
+                    cardPanel, LoginViewModel.VIEW_NAME);
+        });
+
+        loginView.setLoginSuccessAction(() ->
+                cardLayout.show(
+                        cardPanel, HomeView.VIEW_NAME));
+
+        final LogoutOutputBoundary logoutPresenter =
+                new LogoutPresenter(() -> {
+                    loginView.resetForm();
+
+                    cardLayout.show(
+                            cardPanel, LoginViewModel.VIEW_NAME);
+                });
+
+        final LogoutInputBoundary logoutInteractor =
+                new LogoutInteractor(
+                        userDataAccessObject, logoutPresenter);
+
+        final LogoutController logoutController =
+                new LogoutController(logoutInteractor);
+
+        homeView.setLogOutAction(logoutController::execute);
 
         return this;
     }
@@ -214,10 +338,6 @@ public class AppBuilder {
                 quitController
         );
 
-        studyMode.setUsername(
-                userDataAccessObject.getCurrentUser().getUsername()
-        );
-
         studyMode.setBackToDashboardAction(() ->
                 cardLayout.show(cardPanel, HomeView.VIEW_NAME)
         );
@@ -257,7 +377,8 @@ public class AppBuilder {
         final JFrame application = new JFrame("StudyQuest");
         application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         application.add(cardPanel);
-        cardLayout.show(cardPanel, HomeView.VIEW_NAME);
+//        cardLayout.show(cardPanel, HomeView.VIEW_NAME);
+        cardLayout.show(cardPanel, LoginViewModel.VIEW_NAME);
         return application;
     }
 }

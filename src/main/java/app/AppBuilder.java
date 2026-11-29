@@ -1,72 +1,65 @@
 package app;
-import data_access.InMemoryStudySessionDataAccessObject;
 
-import interface_adapter.study_mode.StudyModeViewModel;
-
-import interface_adapter.select_study_duration.SelectDurationController;
-import interface_adapter.select_study_duration.SelectDurationPresenter;
-
-import interface_adapter.start_study_session.StartStudySessionController;
-import interface_adapter.start_study_session.StartStudySessionPresenter;
-
-import use_case.select_study_duration.SelectDurationInteractor;
-import use_case.start_study_session.StartStudySessionInteractor;
-
-import View.StudyModeView;
-import View.AddTaskView;
-import View.HomeView;
-import View.ProfileView;
 import java.awt.CardLayout;
+import java.util.ArrayList;
+
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
-import java.util.ArrayList;
 
 import data_access.InMemoryCharacterDataAccessObject;
+import data_access.InMemoryStudySessionDataAccessObject;
 import data_access.InMemoryTaskDataAccessObject;
+import data_access.InMemoryViewAccountDataAccessObject;
+import entity.StudyCharacter;
+import entity.User;
+import entity.Wardrobe;
 import interface_adapter.add_task.AddTaskController;
 import interface_adapter.add_task.AddTaskPresenter;
-import interface_adapter.task_list.AddTaskViewModel;
+import interface_adapter.complete_study_session.CompleteSessionController;
+import interface_adapter.complete_study_session.CompleteSessionPresenter;
 import interface_adapter.complete_task.CompleteTaskController;
 import interface_adapter.complete_task.CompleteTaskPresenter;
+import interface_adapter.quit_study_session.QuitStudySessionController;
+import interface_adapter.quit_study_session.QuitStudySessionPresenter;
+import interface_adapter.select_study_duration.SelectDurationController;
+import interface_adapter.select_study_duration.SelectDurationPresenter;
 import interface_adapter.sort_tasks.SortTasksController;
 import interface_adapter.sort_tasks.SortTasksPresenter;
+import interface_adapter.start_study_session.StartStudySessionController;
+import interface_adapter.start_study_session.StartStudySessionPresenter;
+import interface_adapter.study_mode.StudyModeViewModel;
+import interface_adapter.task_list.AddTaskViewModel;
+import interface_adapter.view_account.ViewAccountController;
+import interface_adapter.view_account.ViewAccountPresenter;
+import interface_adapter.view_account.ViewAccountViewModel;
 import use_case.add_task.AddTaskInputBoundary;
 import use_case.add_task.AddTaskInteractor;
 import use_case.add_task.AddTaskOutputBoundary;
-
+import use_case.complete_study_session.CompleteStudySessionInteractor;
 import use_case.complete_task.CompleteTaskInputBoundary;
 import use_case.complete_task.CompleteTaskInteractor;
 import use_case.complete_task.CompleteTaskOutputBoundary;
+import use_case.quit_study_session.QuitStudySessionInteractor;
+import use_case.select_study_duration.SelectDurationInteractor;
 import use_case.sort_tasks.SortTasksInputBoundary;
 import use_case.sort_tasks.SortTasksInteractor;
 import use_case.sort_tasks.SortTasksOutputBoundary;
-import view.AddTaskView;
-import view.HomeView;
-
-import interface_adapter.view_account.ViewAccountViewModel;
-import data_access.InMemoryViewAccountDataAccessObject;
-import entity.User;
-import entity.StudyCharacter;
-import entity.Wardrobe;
-import interface_adapter.view_account.ViewAccountController;
-import interface_adapter.view_account.ViewAccountPresenter;
+import use_case.start_study_session.StartStudySessionInteractor;
 import use_case.view_account.ViewAccountInputBoundary;
 import use_case.view_account.ViewAccountInteractor;
 import use_case.view_account.ViewAccountOutputBoundary;
-import use_case.view_account.ViewAccountUserDataAccessInterface;
-import interface_adapter.complete_study_session.CompleteSessionController;
-import interface_adapter.complete_study_session.CompleteSessionPresenter;
-import use_case.complete_study_session.CompleteStudySessionInteractor;
-import interface_adapter.quit_study_session.QuitStudySessionController;
-import interface_adapter.quit_study_session.QuitStudySessionPresenter;
-import use_case.quit_study_session.QuitStudySessionInteractor;
+import view.AddTaskView;
+import view.HomeView;
+import view.ProfileView;
+import view.StudyModeView;
 
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
     private final CardLayout cardLayout = new CardLayout();
 
-    private final InMemoryTaskDataAccessObject taskDataAccessObject = new InMemoryTaskDataAccessObject();
+    private final InMemoryTaskDataAccessObject taskDataAccessObject =
+            new InMemoryTaskDataAccessObject();
     private final InMemoryStudySessionDataAccessObject
             studySessionDataAccessObject =
             new InMemoryStudySessionDataAccessObject();
@@ -116,7 +109,7 @@ public class AppBuilder {
                     StudyModeViewModel.VIEW_NAME
             );
         });
-        //here call setUsername, setLogOutAction, setShopAction
+        // here call setUsername, setLogOutAction, setShopAction
         cardPanel.add(homeView, HomeView.VIEW_NAME);
         return this;
     }
@@ -158,7 +151,6 @@ public class AppBuilder {
         return this;
     }
 
-
     public AppBuilder addStudyModeView() {
 
         studyModeViewModel = new StudyModeViewModel();
@@ -173,7 +165,6 @@ public class AppBuilder {
         final SelectDurationController selectController =
                 new SelectDurationController(selectInteractor);
 
-
         // SM02: Start Study Session
         final StartStudySessionPresenter startPresenter =
                 new StartStudySessionPresenter(studyModeViewModel);
@@ -186,7 +177,6 @@ public class AppBuilder {
 
         final StartStudySessionController startController =
                 new StartStudySessionController(startInteractor);
-
 
         // SM03: Complete Study Session
         final CompleteSessionPresenter completePresenter =
@@ -214,12 +204,14 @@ public class AppBuilder {
 
         final QuitStudySessionController quitController =
                 new QuitStudySessionController(quitInteractor);
+
         // Create Study Mode View
         studyMode = new StudyModeView(
                 studyModeViewModel,
                 selectController,
                 startController,
-                completeController,quitController
+                completeController,
+                quitController
         );
 
         studyMode.setUsername(
@@ -237,9 +229,6 @@ public class AppBuilder {
 
         return this;
     }
-
-
-
 
     public AppBuilder addAddTaskUseCase() {
         final AddTaskOutputBoundary outputBoundary = new AddTaskPresenter(addTaskViewModel);

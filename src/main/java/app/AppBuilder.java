@@ -33,6 +33,18 @@ import interface_adapter.task_list.AddTaskViewModel;
 import interface_adapter.view_account.ViewAccountController;
 import interface_adapter.view_account.ViewAccountPresenter;
 import interface_adapter.view_account.ViewAccountViewModel;
+import interface_adapter.signup.SignupController;
+import interface_adapter.signup.SignupPresenter;
+import interface_adapter.signup.SignupViewModel;
+import interface_adapter.login.LoginController;
+import interface_adapter.login.LoginPresenter;
+import interface_adapter.login.LoginViewModel;
+import use_case.signup.SignupInputBoundary;
+import use_case.signup.SignupInteractor;
+import use_case.signup.SignupOutputBoundary;
+import use_case.login.LoginInputBoundary;
+import use_case.login.LoginInteractor;
+import use_case.login.LoginOutputBoundary;
 import use_case.add_task.AddTaskInputBoundary;
 import use_case.add_task.AddTaskInteractor;
 import use_case.add_task.AddTaskOutputBoundary;
@@ -49,6 +61,8 @@ import use_case.start_study_session.StartStudySessionInteractor;
 import use_case.view_account.ViewAccountInputBoundary;
 import use_case.view_account.ViewAccountInteractor;
 import use_case.view_account.ViewAccountOutputBoundary;
+import view.SignupView;
+import view.LoginView;
 import view.AddTaskView;
 import view.HomeView;
 import view.ProfileView;
@@ -85,6 +99,10 @@ public class AppBuilder {
     private AddTaskView addTaskView;
     private ViewAccountViewModel viewAccountViewModel;
     private ProfileView profileView;
+    private SignupViewModel signupViewModel;
+    private SignupView signupView;
+    private LoginViewModel loginViewModel;
+    private LoginView loginView;
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
@@ -126,6 +144,86 @@ public class AppBuilder {
         profileView = new ProfileView(viewAccountViewModel);
 
         cardPanel.add(profileView, ViewAccountViewModel.VIEW_NAME);
+
+        return this;
+    }
+
+    public AppBuilder addSignupView() {
+        signupViewModel = new SignupViewModel();
+        signupView = new SignupView(signupViewModel);
+
+        cardPanel.add(signupView, SignupViewModel.VIEW_NAME);
+
+        return this;
+    }
+
+    public AppBuilder addLoginView() {
+        loginViewModel = new LoginViewModel();
+        loginView = new LoginView(loginViewModel);
+
+        cardPanel.add(loginView, LoginViewModel.VIEW_NAME);
+
+        return this;
+    }
+
+    public AppBuilder addSignupUseCase() {
+        final SignupOutputBoundary outputBoundary =
+                new SignupPresenter(signupViewModel);
+
+        final SignupInputBoundary interactor =
+                new SignupInteractor(
+                        userDataAccessObject, outputBoundary);
+
+        final SignupController controller =
+                new SignupController(interactor);
+
+        signupView.setSignupController(controller);
+
+        return this;
+    }
+
+    public AppBuilder addLoginUseCase() {
+        final LoginOutputBoundary outputBoundary =
+                new LoginPresenter(loginViewModel);
+
+        final LoginInputBoundary interactor =
+                new LoginInteractor(
+                        userDataAccessObject, outputBoundary);
+
+        final LoginController controller =
+                new LoginController(interactor);
+
+        loginView.setLoginController(controller);
+
+        return this;
+    }
+
+    public AppBuilder addAccountNavigation() {
+
+        loginView.setSignupAction(() ->
+                cardLayout.show(
+                        cardPanel, SignupViewModel.VIEW_NAME));
+
+        signupView.setBackToLoginAction(() -> {
+            loginView.resetForm();
+
+            cardLayout.show(
+                    cardPanel, LoginViewModel.VIEW_NAME);
+        });
+
+        signupView.setSignupSuccessAction(() -> {
+            String username =
+                    signupViewModel.getState().getUsername();
+
+            loginView.showSignupSuccess(username);
+
+            cardLayout.show(
+                    cardPanel, LoginViewModel.VIEW_NAME);
+        });
+
+        loginView.setLoginSuccessAction(() ->
+                cardLayout.show(
+                        cardPanel, HomeView.VIEW_NAME));
 
         return this;
     }
@@ -257,7 +355,8 @@ public class AppBuilder {
         final JFrame application = new JFrame("StudyQuest");
         application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         application.add(cardPanel);
-        cardLayout.show(cardPanel, HomeView.VIEW_NAME);
+//        cardLayout.show(cardPanel, HomeView.VIEW_NAME);
+        cardLayout.show(cardPanel, LoginViewModel.VIEW_NAME);
         return application;
     }
 }

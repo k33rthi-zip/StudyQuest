@@ -1,53 +1,39 @@
 package interface_adapter.complete_task;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import entity.Task;
 import interface_adapter.task_list.AddTaskState;
 import interface_adapter.task_list.AddTaskViewModel;
-import interface_adapter.task_list.TaskRowFormatter;
+import interface_adapter.task_list.TaskListPresenter;
 import use_case.complete_task.CompleteTaskOutputBoundary;
 import use_case.complete_task.CompleteTaskOutputData;
 
 /**
  * The Presenter for the Complete Task Use Case. It updates the Task Manager screen's view model,
- * which is shared with the Add Task use case.
+ * which is shared with the Add Task use case. The shared steps live in {@link TaskListPresenter}.
  */
-public class CompleteTaskPresenter implements CompleteTaskOutputBoundary {
+public class CompleteTaskPresenter extends TaskListPresenter implements CompleteTaskOutputBoundary {
 
-    private final AddTaskViewModel viewModel;
+    private String message = "";
 
     public CompleteTaskPresenter(AddTaskViewModel viewModel) {
-        this.viewModel = viewModel;
+        super(viewModel);
     }
 
     @Override
     public void prepareSuccessView(CompleteTaskOutputData outputData) {
-        final List<String> rows = new ArrayList<>();
-        final List<String> ids = new ArrayList<>();
-        for (Task task : outputData.getUpcomingTasks()) {
-            rows.add(TaskRowFormatter.format(task));
-            ids.add(task.getId());
-        }
-        final AddTaskState state = viewModel.getState();
-        state.setUpcomingTasks(rows);
-        state.setUpcomingTaskIds(ids);
+        message = buildMessage(outputData);
+        showTaskList(outputData.getUpcomingTasks());
+    }
+
+    @Override
+    protected void updateStatus(AddTaskState state) {
         state.setError("");
-        state.setSuccessMessage(buildMessage(outputData));
+        state.setSuccessMessage(message);
         state.setTaskAdded(false);
-        state.setConfirmPastDueRequested(false);
-        viewModel.notifyStateChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        final AddTaskState state = viewModel.getState();
-        state.setError(errorMessage);
-        state.setSuccessMessage("");
-        state.setTaskAdded(false);
-        state.setConfirmPastDueRequested(false);
-        viewModel.notifyStateChanged();
+        showError(errorMessage);
     }
 
     private static String buildMessage(CompleteTaskOutputData data) {

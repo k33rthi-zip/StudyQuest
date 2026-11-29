@@ -1,8 +1,6 @@
 package app;
 
 import java.awt.CardLayout;
-import java.util.ArrayList;
-
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
@@ -39,12 +37,17 @@ import interface_adapter.signup.SignupViewModel;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
+import interface_adapter.logout.LogoutController;
+import interface_adapter.logout.LogoutPresenter;
 import use_case.signup.SignupInputBoundary;
 import use_case.signup.SignupInteractor;
 import use_case.signup.SignupOutputBoundary;
 import use_case.login.LoginInputBoundary;
 import use_case.login.LoginInteractor;
 import use_case.login.LoginOutputBoundary;
+import use_case.logout.LogoutInputBoundary;
+import use_case.logout.LogoutInteractor;
+import use_case.logout.LogoutOutputBoundary;
 import use_case.add_task.AddTaskInputBoundary;
 import use_case.add_task.AddTaskInteractor;
 import use_case.add_task.AddTaskOutputBoundary;
@@ -77,16 +80,9 @@ public class AppBuilder {
     private final InMemoryStudySessionDataAccessObject
             studySessionDataAccessObject =
             new InMemoryStudySessionDataAccessObject();
-    private final User demoUser = new User(
-            "demo_user",
-            "demo_password",
-            new StudyCharacter(100, new Wardrobe()),
-            new ArrayList<>()
-    );
-
     private final InMemoryViewAccountDataAccessObject
             userDataAccessObject =
-            new InMemoryViewAccountDataAccessObject(demoUser);
+            new InMemoryViewAccountDataAccessObject(null);
     // Placeholder character that holds the coins earned from completing tasks.
     // Swap this for the logged-in user's StudyCharacter once login is wired in.
     private final InMemoryCharacterDataAccessObject characterDataAccessObject =
@@ -108,15 +104,26 @@ public class AppBuilder {
         cardPanel.setLayout(cardLayout);
     }
 
+
     public AppBuilder addHomeView() {
         homeView = new HomeView();
-        homeView.setTaskManagerAction(() -> cardLayout.show(cardPanel, AddTaskViewModel.VIEW_NAME));
+
+        homeView.setTaskManagerAction(() ->
+                cardLayout.show(
+                        cardPanel,
+                        AddTaskViewModel.VIEW_NAME));
+
         homeView.setStudyModeAction(() -> {
 
-            int coins = userDataAccessObject
-                    .getCurrentUser()
-                    .getCharacter()
-                    .getCoins();
+            User currentUser = userDataAccessObject.getCurrentUser();
+
+            if (currentUser == null) {
+                return;
+            }
+
+            studyMode.setUsername(currentUser.getUsername());
+
+            int coins = currentUser.getCharacter().getCoins();
 
             studyModeViewModel.getState().setCoins(coins);
 
@@ -127,10 +134,12 @@ public class AppBuilder {
                     StudyModeViewModel.VIEW_NAME
             );
         });
+
         // here call setUsername, setLogOutAction, setShopAction
         cardPanel.add(homeView, HomeView.VIEW_NAME);
         return this;
     }
+
 
     public AppBuilder addAddTaskView() {
         addTaskViewModel = new AddTaskViewModel();
@@ -225,6 +234,23 @@ public class AppBuilder {
                 cardLayout.show(
                         cardPanel, HomeView.VIEW_NAME));
 
+        final LogoutOutputBoundary logoutPresenter =
+                new LogoutPresenter(() -> {
+                    loginView.resetForm();
+
+                    cardLayout.show(
+                            cardPanel, LoginViewModel.VIEW_NAME);
+                });
+
+        final LogoutInputBoundary logoutInteractor =
+                new LogoutInteractor(
+                        userDataAccessObject, logoutPresenter);
+
+        final LogoutController logoutController =
+                new LogoutController(logoutInteractor);
+
+        homeView.setLogOutAction(logoutController::execute);
+
         return this;
     }
 
@@ -310,10 +336,6 @@ public class AppBuilder {
                 startController,
                 completeController,
                 quitController
-        );
-
-        studyMode.setUsername(
-                userDataAccessObject.getCurrentUser().getUsername()
         );
 
         studyMode.setBackToDashboardAction(() ->

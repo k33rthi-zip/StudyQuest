@@ -9,12 +9,14 @@ import use_case.signup.SignupUserDataAccessInterface;
 import java.util.HashMap;
 import java.util.Map;
 import use_case.login.LoginUserDataAccessInterface;
+import use_case.logout.LogoutUserDataAccessInterface;
 
 public class InMemoryViewAccountDataAccessObject
         implements ViewAccountUserDataAccessInterface,
         CompleteStudySessionUserDataAccessInterface,
         SignupUserDataAccessInterface,
-        LoginUserDataAccessInterface{
+        LoginUserDataAccessInterface,
+        LogoutUserDataAccessInterface{
 
     private final Map<String, User> users = new HashMap<>();
 
@@ -51,5 +53,9 @@ public class InMemoryViewAccountDataAccessObject
     @Override
     public void setCurrentUser(User user) {
         this.currentUser = user;
+    }
+
+    @Override
+    public void clearCurrentUser() { this.currentUser = null;
     }
 }

@@ -1,14 +1,16 @@
 package app;
 
+import view.StudyModeView;
+import view.AddTaskView;
+import view.HomeView;
+import view.ProfileView;
 import java.awt.CardLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
-
-import data_access.InMemoryCharacterDataAccessObject;
-import data_access.InMemoryStudySessionDataAccessObject;
-import data_access.InMemoryTaskDataAccessObject;
-import data_access.InMemoryViewAccountDataAccessObject;
+import java.util.ArrayList;
+import data_access.*;
+import entity.Avatar;
 import entity.StudyCharacter;
 import entity.User;
 import entity.Wardrobe;
@@ -18,6 +20,8 @@ import interface_adapter.complete_study_session.CompleteSessionController;
 import interface_adapter.complete_study_session.CompleteSessionPresenter;
 import interface_adapter.complete_task.CompleteTaskController;
 import interface_adapter.complete_task.CompleteTaskPresenter;
+import interface_adapter.equip_avatar.EquipAvatarController;
+import interface_adapter.equip_avatar.EquipAvatarPresenter;
 import interface_adapter.quit_study_session.QuitStudySessionController;
 import interface_adapter.quit_study_session.QuitStudySessionPresenter;
 import interface_adapter.select_study_duration.SelectDurationController;
@@ -39,6 +43,10 @@ import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.logout.LogoutController;
 import interface_adapter.logout.LogoutPresenter;
+import use_case.equip_avatar.EquipAvatarInputBoundary;
+import use_case.equip_avatar.EquipAvatarInteractor;
+import use_case.equip_avatar.EquipAvatarOutputBoundary;
+import use_case.equip_avatar.EquipAvatarUserDataAccessInterface;
 import use_case.signup.SignupInputBoundary;
 import use_case.signup.SignupInteractor;
 import use_case.signup.SignupOutputBoundary;
@@ -64,6 +72,23 @@ import use_case.start_study_session.StartStudySessionInteractor;
 import use_case.view_account.ViewAccountInputBoundary;
 import use_case.view_account.ViewAccountInteractor;
 import use_case.view_account.ViewAccountOutputBoundary;
+import use_case.view_account.ViewAccountUserDataAccessInterface;
+import interface_adapter.complete_study_session.CompleteSessionController;
+import interface_adapter.complete_study_session.CompleteSessionPresenter;
+import use_case.complete_study_session.CompleteStudySessionInteractor;
+import interface_adapter.quit_study_session.QuitStudySessionController;
+import interface_adapter.quit_study_session.QuitStudySessionPresenter;
+import use_case.quit_study_session.QuitStudySessionInteractor;
+import data_access.SpotifyDataAccessObject;
+
+import interface_adapter.play_study_music.PlayStudyMusicController;
+import interface_adapter.play_study_music.PlayStudyMusicPresenter;
+
+import interface_adapter.stop_study_music.StopStudyMusicController;
+import interface_adapter.stop_study_music.StopStudyMusicPresenter;
+
+import use_case.play_study_music.PlayStudyMusicInteractor;
+import use_case.stop_study_music.StopStudyMusicInteractor;
 import view.SignupView;
 import view.LoginView;
 import view.AddTaskView;
@@ -84,6 +109,15 @@ public class AppBuilder {
     private final InMemoryStudySessionDataAccessObject
             studySessionDataAccessObject =
             new InMemoryStudySessionDataAccessObject();
+    private final SpotifyDataAccessObject spotifyDataAccessObject =
+            new SpotifyDataAccessObject();
+    private final User demoUser = new User(
+            "demo_user",
+            "demo_password",
+            new StudyCharacter(100, new Wardrobe()),
+            new ArrayList<>()
+    );
+
     private final InMemoryViewAccountDataAccessObject
             userDataAccessObject =
             new InMemoryViewAccountDataAccessObject(null);
@@ -99,6 +133,8 @@ public class AppBuilder {
     private AddTaskView addTaskView;
     private ViewAccountViewModel viewAccountViewModel;
     private ProfileView profileView;
+    private static final String STUDY_PLAYLIST_URI =
+            "spotify:playlist:0G4agC55RqgTZTZ8ucPWCU";
     private ShopViewModel shopViewModel;
     private ShopView shopView;
     private SignupViewModel signupViewModel;
@@ -121,17 +157,28 @@ public class AppBuilder {
 
         homeView.setStudyModeAction(() -> {
 
-            User currentUser = userDataAccessObject.getCurrentUser();
+            User currentUser =
+                    userDataAccessObject.getCurrentUser();
 
             if (currentUser == null) {
                 return;
             }
 
-            studyMode.setUsername(currentUser.getUsername());
+            String username = currentUser.getUsername();
 
-            int coins = currentUser.getCharacter().getCoins();
+            int coins = currentUser
+                    .getCharacter()
+                    .getCoins();
+
+            boolean spotifyConnected =
+                    spotifyDataAccessObject.isConnected(username);
+
+            studyMode.setUsername(username);
 
             studyModeViewModel.getState().setCoins(coins);
+
+            studyModeViewModel.getState()
+                    .setSpotifyConnected(spotifyConnected);
 
             studyModeViewModel.firePropertyChanged();
 
@@ -141,8 +188,8 @@ public class AppBuilder {
             );
         });
 
-        // here call setUsername, setLogOutAction, setShopAction
         cardPanel.add(homeView, HomeView.VIEW_NAME);
+
         return this;
     }
 
@@ -334,14 +381,43 @@ public class AppBuilder {
 
         final QuitStudySessionController quitController =
                 new QuitStudySessionController(quitInteractor);
+        // SM05: Play Study Music
+
+        final PlayStudyMusicPresenter playMusicPresenter =
+                new PlayStudyMusicPresenter(studyModeViewModel);
+
+        final PlayStudyMusicInteractor playMusicInteractor =
+                new PlayStudyMusicInteractor(
+                        spotifyDataAccessObject,
+                        playMusicPresenter,
+                        STUDY_PLAYLIST_URI
+                );
+
+        final PlayStudyMusicController playMusicController =
+                new PlayStudyMusicController(playMusicInteractor);
+
+
+// SM06: Stop Study Music
+
+        final StopStudyMusicPresenter stopMusicPresenter =
+                new StopStudyMusicPresenter(studyModeViewModel);
+
+        final StopStudyMusicInteractor stopMusicInteractor =
+                new StopStudyMusicInteractor(
+                        spotifyDataAccessObject,
+                        stopMusicPresenter
+                );
+
+        final StopStudyMusicController stopMusicController =
+                new StopStudyMusicController(stopMusicInteractor);
 
         // Create Study Mode View
         studyMode = new StudyModeView(
                 studyModeViewModel,
                 selectController,
                 startController,
-                completeController,
-                quitController
+                completeController,quitController, playMusicController,
+                stopMusicController
         );
 
         studyMode.setBackToDashboardAction(() ->
@@ -376,12 +452,56 @@ public class AppBuilder {
         shopViewModel = new ShopViewModel();
         shopView = new ShopView(shopViewModel);
 
-        homeView.setShopAction(() ->
-                cardLayout.show(cardPanel, ShopViewModel.VIEW_NAME));
+        homeView.setShopAction(() -> {
+
+            User currentUser = userDataAccessObject.getCurrentUser();
+
+            if (currentUser == null) {
+                return;
+            }
+
+            Avatar currentAvatar = currentUser.getCharacter().getWardrobe().getCurrentAvatar();
+
+            shopViewModel.getState().setCurrentAvatar(currentAvatar);
+
+            shopViewModel.firePropertyChanged();
+
+            cardLayout.show(cardPanel, ShopViewModel.VIEW_NAME);
+        });
+
         cardPanel.add(shopView, ShopViewModel.VIEW_NAME);
 
         shopView.setHomeAction(() ->
                 cardLayout.show(cardPanel, HomeView.VIEW_NAME));
+
+        return this;
+    }
+
+    public AppBuilder addEquipAvatarUseCase() {
+
+        final EquipAvatarOutputBoundary outputBoundary =
+                new EquipAvatarPresenter(shopViewModel);
+
+        final EquipAvatarUserDataAccessInterface equipAvatarDAO =
+                new InMemoryEquipAvatarDataAccessObject(
+                        userDataAccessObject);
+
+        final EquipAvatarInputBoundary interactor = new EquipAvatarInteractor(equipAvatarDAO, outputBoundary);
+
+        final EquipAvatarController controller =
+                new EquipAvatarController(interactor);
+
+        shopView.setEquipAvatarAAction(() ->
+                controller.execute("avatarA"));
+
+        shopView.setEquipAvatarBAction(() ->
+                controller.execute("avatarB"));
+
+        shopView.setEquipAvatarCAction(() ->
+                controller.execute("avatarC"));
+
+        return this;
+    }
 
     public AppBuilder addSortTasksUseCase() {
         final SortTasksOutputBoundary outputBoundary = new SortTasksPresenter(addTaskViewModel);

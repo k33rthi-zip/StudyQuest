@@ -2,17 +2,21 @@
 package interface_adapter.study_mode;
 import java.time.Instant;
 
+
 public class StudyModeState {
 
     private int selectedMinutes = 25;
     private String error = null;
     private Instant endTime;
     private int coins;
+    private boolean musicPlaying = false;
+    private boolean musicRequestPending = false;
 
     private boolean sessionActive = false;
     private long remainingSeconds = 0;
     private String completionMessage;
     private String quitMessage;
+    private boolean spotifyConnected = false;
 
     public int getCoins() {
         return coins;
@@ -71,5 +75,27 @@ public class StudyModeState {
 
     public void setQuitMessage(String quitMessage) {
         this.quitMessage = quitMessage;
+    }
+    public boolean isMusicPlaying() {
+        return musicPlaying;
+    }
+
+    public void setMusicPlaying(boolean musicPlaying) {
+        this.musicPlaying = musicPlaying;
+    }
+
+    public boolean isMusicRequestPending() {
+        return musicRequestPending;
+    }
+
+    public void setMusicRequestPending(boolean musicRequestPending) {
+        this.musicRequestPending = musicRequestPending;
+    }
+    public boolean isSpotifyConnected() {
+        return spotifyConnected;
+    }
+
+    public void setSpotifyConnected(boolean spotifyConnected) {
+        this.spotifyConnected = spotifyConnected;
     }
 }

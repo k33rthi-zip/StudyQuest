@@ -12,4 +12,8 @@ public class Avatar {
         this.shopImg = shopImg;
         this.price = price;
     }
+
+    public String getAvatarName(){
+        return avatarName;
+    }
 }

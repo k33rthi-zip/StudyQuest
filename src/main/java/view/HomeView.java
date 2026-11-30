@@ -46,7 +46,7 @@ public class HomeView extends JPanel{
         shopButton.addActionListener(event -> shopAction.run());
         logOutButton.addActionListener(event -> logOutAction.run());
         profileButton.addActionListener(event -> profileAction.run());
-        shopButton.setEnabled(false); //not implemented yet
+//        shopButton.setEnabled(false); //not implemented yet
     }
 
     public void setTaskManagerAction(Runnable action) {
@@ -57,8 +57,8 @@ public class HomeView extends JPanel{
     }
     public void setShopAction(Runnable action){
         this.shopAction = action;
-        shopButton.setText("Shop");
-        shopButton.setEnabled(true);
+//        shopButton.setText("Shop");
+//        shopButton.setEnabled(true);
     }
     public void setLogOutAction(Runnable action){
         this.logOutAction = action;

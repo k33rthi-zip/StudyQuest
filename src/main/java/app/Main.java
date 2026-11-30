@@ -21,6 +21,7 @@ public class Main {
                     .addCompleteTaskUseCase()
                     .addProfileView()
                     .addViewAccountUseCase()
+                    .addShopView()
                     .build();
             application.setSize(1100, 760);
             application.setLocationRelativeTo(null);

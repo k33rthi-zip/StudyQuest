@@ -45,6 +45,27 @@ public class HomeView extends JPanel {
             setLayout(new BorderLayout());
             add(buildWindow(), BorderLayout.CENTER);
 
+        taskManagerButton.addActionListener(event -> taskManagerAction.run());
+        shopButton.addActionListener(event -> shopAction.run());
+        logOutButton.addActionListener(event -> logOutAction.run());
+        profileButton.addActionListener(event -> profileAction.run());
+//        shopButton.setEnabled(false); //not implemented yet
+    }
+
+    public void setTaskManagerAction(Runnable action) {
+        this.taskManagerAction = action;
+    }
+    public void setProfileAction(Runnable action) {
+        this.profileAction = action;
+    }
+    public void setShopAction(Runnable action){
+        this.shopAction = action;
+//        shopButton.setText("Shop");
+//        shopButton.setEnabled(true);
+    }
+    public void setLogOutAction(Runnable action){
+        this.logOutAction = action;
+    }
             taskManagerButton.addActionListener(event -> taskManagerAction.run());
             shopButton.addActionListener(event -> shopAction.run());
             logOutButton.addActionListener(event -> logOutAction.run());

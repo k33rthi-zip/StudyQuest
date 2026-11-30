@@ -23,6 +23,7 @@ public class Main {
                     .addProfileView()
                     .addStudyModeView()
                     .addViewAccountUseCase()
+                    .addShopView()
                     .addSignupView()
                     .addSignupUseCase()
                     .addLoginView()

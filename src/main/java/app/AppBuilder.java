@@ -71,6 +71,10 @@ import view.HomeView;
 import view.ProfileView;
 import view.StudyModeView;
 
+import interface_adapter.view_shop.ShopViewModel;
+import view.ShopView;
+
+
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
     private final CardLayout cardLayout = new CardLayout();
@@ -95,6 +99,8 @@ public class AppBuilder {
     private AddTaskView addTaskView;
     private ViewAccountViewModel viewAccountViewModel;
     private ProfileView profileView;
+    private ShopViewModel shopViewModel;
+    private ShopView shopView;
     private SignupViewModel signupViewModel;
     private SignupView signupView;
     private LoginViewModel loginViewModel;
@@ -365,6 +371,17 @@ public class AppBuilder {
         addTaskView.setCompleteTaskController(new CompleteTaskController(interactor));
         return this;
     }
+
+    public AppBuilder addShopView() {
+        shopViewModel = new ShopViewModel();
+        shopView = new ShopView(shopViewModel);
+
+        homeView.setShopAction(() ->
+                cardLayout.show(cardPanel, ShopViewModel.VIEW_NAME));
+        cardPanel.add(shopView, ShopViewModel.VIEW_NAME);
+
+        shopView.setHomeAction(() ->
+                cardLayout.show(cardPanel, HomeView.VIEW_NAME));
 
     public AppBuilder addSortTasksUseCase() {
         final SortTasksOutputBoundary outputBoundary = new SortTasksPresenter(addTaskViewModel);

@@ -1,5 +1,9 @@
 package app;
 
+import view.StudyModeView;
+import View.AddTaskView;
+import View.HomeView;
+import View.ProfileView;
 import java.awt.CardLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -68,6 +72,23 @@ import use_case.start_study_session.StartStudySessionInteractor;
 import use_case.view_account.ViewAccountInputBoundary;
 import use_case.view_account.ViewAccountInteractor;
 import use_case.view_account.ViewAccountOutputBoundary;
+import use_case.view_account.ViewAccountUserDataAccessInterface;
+import interface_adapter.complete_study_session.CompleteSessionController;
+import interface_adapter.complete_study_session.CompleteSessionPresenter;
+import use_case.complete_study_session.CompleteStudySessionInteractor;
+import interface_adapter.quit_study_session.QuitStudySessionController;
+import interface_adapter.quit_study_session.QuitStudySessionPresenter;
+import use_case.quit_study_session.QuitStudySessionInteractor;
+import data_access.SpotifyDataAccessObject;
+
+import interface_adapter.play_study_music.PlayStudyMusicController;
+import interface_adapter.play_study_music.PlayStudyMusicPresenter;
+
+import interface_adapter.stop_study_music.StopStudyMusicController;
+import interface_adapter.stop_study_music.StopStudyMusicPresenter;
+
+import use_case.play_study_music.PlayStudyMusicInteractor;
+import use_case.stop_study_music.StopStudyMusicInteractor;
 import view.SignupView;
 import view.LoginView;
 import view.AddTaskView;
@@ -88,6 +109,15 @@ public class AppBuilder {
     private final InMemoryStudySessionDataAccessObject
             studySessionDataAccessObject =
             new InMemoryStudySessionDataAccessObject();
+    private final SpotifyDataAccessObject spotifyDataAccessObject =
+            new SpotifyDataAccessObject();
+    private final User demoUser = new User(
+            "demo_user",
+            "demo_password",
+            new StudyCharacter(100, new Wardrobe()),
+            new ArrayList<>()
+    );
+
     private final InMemoryViewAccountDataAccessObject
             userDataAccessObject =
             new InMemoryViewAccountDataAccessObject(null);
@@ -103,6 +133,8 @@ public class AppBuilder {
     private AddTaskView addTaskView;
     private ViewAccountViewModel viewAccountViewModel;
     private ProfileView profileView;
+    private static final String STUDY_PLAYLIST_URI =
+            "spotify:playlist:0G4agC55RqgTZTZ8ucPWCU;";
     private ShopViewModel shopViewModel;
     private ShopView shopView;
     private SignupViewModel signupViewModel;
@@ -125,6 +157,14 @@ public class AppBuilder {
 
         homeView.setStudyModeAction(() -> {
 
+            User currentUser =
+                    userDataAccessObject.getCurrentUser();
+
+            String username = currentUser.getUsername();
+
+            int coins = currentUser
+                    .getCharacter()
+                    .getCoins();
             User currentUser = userDataAccessObject.getCurrentUser();
 
             if (currentUser == null) {
@@ -135,7 +175,15 @@ public class AppBuilder {
 
             int coins = currentUser.getCharacter().getCoins();
 
+            boolean spotifyConnected =
+                    spotifyDataAccessObject.isConnected(username);
+
+            studyMode.setUsername(username);
+
             studyModeViewModel.getState().setCoins(coins);
+
+            studyModeViewModel.getState()
+                    .setSpotifyConnected(spotifyConnected);
 
             studyModeViewModel.firePropertyChanged();
 
@@ -338,12 +386,47 @@ public class AppBuilder {
 
         final QuitStudySessionController quitController =
                 new QuitStudySessionController(quitInteractor);
+        // SM05: Play Study Music
+
+        final PlayStudyMusicPresenter playMusicPresenter =
+                new PlayStudyMusicPresenter(studyModeViewModel);
+
+        final PlayStudyMusicInteractor playMusicInteractor =
+                new PlayStudyMusicInteractor(
+                        spotifyDataAccessObject,
+                        playMusicPresenter,
+                        STUDY_PLAYLIST_URI
+                );
+
+        final PlayStudyMusicController playMusicController =
+                new PlayStudyMusicController(playMusicInteractor);
+
+
+// SM06: Stop Study Music
+
+        final StopStudyMusicPresenter stopMusicPresenter =
+                new StopStudyMusicPresenter(studyModeViewModel);
+
+        final StopStudyMusicInteractor stopMusicInteractor =
+                new StopStudyMusicInteractor(
+                        spotifyDataAccessObject,
+                        stopMusicPresenter
+                );
+
+        final StopStudyMusicController stopMusicController =
+                new StopStudyMusicController(stopMusicInteractor);
 
         // Create Study Mode View
         studyMode = new StudyModeView(
                 studyModeViewModel,
                 selectController,
                 startController,
+                completeController,quitController, playMusicController,
+                stopMusicController
+        );
+
+        studyMode.setUsername(
+                userDataAccessObject.getCurrentUser().getUsername()
                 completeController,
                 quitController
         );

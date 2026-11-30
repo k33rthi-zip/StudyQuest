@@ -1,5 +1,5 @@
 
-package View;
+package view;
 
 import interface_adapter.select_study_duration.SelectDurationController;
 import interface_adapter.start_study_session.StartStudySessionController;
@@ -13,6 +13,8 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.time.Duration;
 import java.time.Instant;
+import interface_adapter.play_study_music.PlayStudyMusicController;
+import interface_adapter.stop_study_music.StopStudyMusicController;
 
 public class StudyModeView extends JPanel
         implements PropertyChangeListener {
@@ -40,13 +42,25 @@ public class StudyModeView extends JPanel
     private final Timer countdownTimer;
 
     private String username;
+    private final PlayStudyMusicController playStudyMusicController;
+    private final StopStudyMusicController stopStudyMusicController;
+    private final JButton playMusicButton =
+            new JButton("Play Music");
+
+    private final JButton stopMusicButton =
+            new JButton("Stop Music");
+
+    private final JLabel spotifyStatusLabel =
+            new JLabel("Spotify not connected");
 
     public StudyModeView(
             StudyModeViewModel viewModel,
             SelectDurationController selectDurationController,
             StartStudySessionController startStudySessionController,
             CompleteSessionController completeStudySessionController,
-            QuitStudySessionController quitStudySessionController) {
+            QuitStudySessionController quitStudySessionController,
+            PlayStudyMusicController playStudyMusicController,
+            StopStudyMusicController stopStudyMusicController) {
 
         this.viewModel = viewModel;
         this.selectDurationController = selectDurationController;
@@ -54,6 +68,9 @@ public class StudyModeView extends JPanel
                 startStudySessionController;
         this.completeSessionController = completeStudySessionController;
         this.quitStudySessionController = quitStudySessionController;
+        this.playStudyMusicController = playStudyMusicController;
+
+        this.stopStudyMusicController = stopStudyMusicController;
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBackground(new Color(245, 232, 208));
@@ -143,6 +160,8 @@ public class StudyModeView extends JPanel
         add(Box.createVerticalStrut(20));
         add(startButton);
         add(quitButton);
+        add(Box.createVerticalStrut(30));
+        add(buildMusicPanel());
 
         viewModel.addPropertyChangeListener(this);
 
@@ -183,6 +202,137 @@ public class StudyModeView extends JPanel
         if (choice == JOptionPane.YES_OPTION) {
 
             quitStudySessionController.execute(username);
+        }
+    }
+
+    private JPanel buildMusicPanel() {
+
+        JPanel musicPanel = new JPanel();
+
+        musicPanel.setLayout(
+                new BoxLayout(musicPanel, BoxLayout.Y_AXIS));
+
+        musicPanel.setOpaque(false);
+
+        JLabel musicTitle = new JLabel("Study Music");
+
+        musicTitle.setFont(
+                new Font("Arial", Font.BOLD, 18));
+
+        musicTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        spotifyStatusLabel.setAlignmentX(
+                Component.CENTER_ALIGNMENT);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+
+        buttonPanel.setOpaque(false);
+
+        buttonPanel.add(playMusicButton);
+        buttonPanel.add(stopMusicButton);
+
+        playMusicButton.addActionListener(
+                event -> executeMusicRequest(true));
+
+        stopMusicButton.addActionListener(
+                event -> executeMusicRequest(false));
+
+        musicPanel.add(musicTitle);
+        musicPanel.add(Box.createVerticalStrut(10));
+        musicPanel.add(spotifyStatusLabel);
+        musicPanel.add(Box.createVerticalStrut(10));
+        musicPanel.add(buttonPanel);
+
+        return musicPanel;
+    }
+    private void executeMusicRequest(boolean play) {
+
+        StudyModeState state = viewModel.getState();
+
+        if (!state.isSpotifyConnected()
+                || state.isMusicRequestPending()) {
+            return;
+        }
+
+        state.setMusicRequestPending(true);
+
+        viewModel.firePropertyChanged();
+
+        final String currentUsername = username;
+
+        SwingWorker<Void, Void> worker =
+                new SwingWorker<Void, Void>() {
+
+                    @Override
+                    protected Void doInBackground() {
+
+                        if (play) {
+                            playStudyMusicController.execute(
+                                    currentUsername);
+                        } else {
+                            stopStudyMusicController.execute(
+                                    currentUsername);
+                        }
+
+                        return null;
+                    }
+
+                    @Override
+                    protected void done() {
+
+                        try {
+                            get();
+
+                        } catch (Exception e) {
+
+                            StudyModeState currentState =
+                                    viewModel.getState();
+
+                            currentState.setMusicRequestPending(false);
+
+                            currentState.setError(
+                                    "An unexpected Spotify error occurred.");
+
+                            viewModel.firePropertyChanged();
+                        }
+                    }
+                };
+
+        worker.execute();
+    }
+    private void updateMusicControls() {
+
+        StudyModeState state = viewModel.getState();
+
+        boolean connected = state.isSpotifyConnected();
+        boolean playing = state.isMusicPlaying();
+        boolean pending = state.isMusicRequestPending();
+
+        playMusicButton.setEnabled(
+                connected && !playing && !pending);
+
+        stopMusicButton.setEnabled(
+                connected && playing && !pending);
+
+        if (!connected) {
+
+            spotifyStatusLabel.setText(
+                    "Connect Spotify through your profile");
+
+        } else if (pending) {
+
+            spotifyStatusLabel.setText(
+                    "Waiting for Spotify...");
+
+        } else if (playing) {
+
+            spotifyStatusLabel.setText(
+                    "Study music playing");
+
+        } else {
+
+            spotifyStatusLabel.setText(
+                    "Spotify connected");
         }
     }
 
@@ -279,12 +429,13 @@ public class StudyModeView extends JPanel
         StudyModeState state = viewModel.getState();
 
         boolean active = state.isSessionActive();
+        updateMusicControls();
 
         // Update coin balance
         coinLabel.setText("Coins: " + state.getCoins());
 
-        // Prevent leaving during an active session
-        homeButton.setEnabled(!active);
+        // This prevents users from navigating away while a Spotify request is pending.
+        homeButton.setEnabled(!active && !state.isMusicRequestPending());
 
         durationDropdown.setEnabled(!active);
         startButton.setVisible(!active);

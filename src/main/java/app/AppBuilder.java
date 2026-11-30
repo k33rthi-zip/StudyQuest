@@ -5,10 +5,8 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
 
-import data_access.InMemoryCharacterDataAccessObject;
-import data_access.InMemoryStudySessionDataAccessObject;
-import data_access.InMemoryTaskDataAccessObject;
-import data_access.InMemoryViewAccountDataAccessObject;
+import data_access.*;
+import entity.Avatar;
 import entity.StudyCharacter;
 import entity.User;
 import entity.Wardrobe;
@@ -18,6 +16,8 @@ import interface_adapter.complete_study_session.CompleteSessionController;
 import interface_adapter.complete_study_session.CompleteSessionPresenter;
 import interface_adapter.complete_task.CompleteTaskController;
 import interface_adapter.complete_task.CompleteTaskPresenter;
+import interface_adapter.equip_avatar.EquipAvatarController;
+import interface_adapter.equip_avatar.EquipAvatarPresenter;
 import interface_adapter.quit_study_session.QuitStudySessionController;
 import interface_adapter.quit_study_session.QuitStudySessionPresenter;
 import interface_adapter.select_study_duration.SelectDurationController;
@@ -39,6 +39,10 @@ import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.logout.LogoutController;
 import interface_adapter.logout.LogoutPresenter;
+import use_case.equip_avatar.EquipAvatarInputBoundary;
+import use_case.equip_avatar.EquipAvatarInteractor;
+import use_case.equip_avatar.EquipAvatarOutputBoundary;
+import use_case.equip_avatar.EquipAvatarUserDataAccessInterface;
 import use_case.signup.SignupInputBoundary;
 import use_case.signup.SignupInteractor;
 import use_case.signup.SignupOutputBoundary;
@@ -376,12 +380,56 @@ public class AppBuilder {
         shopViewModel = new ShopViewModel();
         shopView = new ShopView(shopViewModel);
 
-        homeView.setShopAction(() ->
-                cardLayout.show(cardPanel, ShopViewModel.VIEW_NAME));
+        homeView.setShopAction(() -> {
+
+            User currentUser = userDataAccessObject.getCurrentUser();
+
+            if (currentUser == null) {
+                return;
+            }
+
+            Avatar currentAvatar = currentUser.getCharacter().getWardrobe().getCurrentAvatar();
+
+            shopViewModel.getState().setCurrentAvatar(currentAvatar);
+
+            shopViewModel.firePropertyChanged();
+
+            cardLayout.show(cardPanel, ShopViewModel.VIEW_NAME);
+        });
+
         cardPanel.add(shopView, ShopViewModel.VIEW_NAME);
 
         shopView.setHomeAction(() ->
                 cardLayout.show(cardPanel, HomeView.VIEW_NAME));
+
+        return this;
+    }
+
+    public AppBuilder addEquipAvatarUseCase() {
+
+        final EquipAvatarOutputBoundary outputBoundary =
+                new EquipAvatarPresenter(shopViewModel);
+
+        final EquipAvatarUserDataAccessInterface equipAvatarDAO =
+                new InMemoryEquipAvatarDataAccessObject(
+                        userDataAccessObject);
+
+        final EquipAvatarInputBoundary interactor = new EquipAvatarInteractor(equipAvatarDAO, outputBoundary);
+
+        final EquipAvatarController controller =
+                new EquipAvatarController(interactor);
+
+        shopView.setEquipAvatarAAction(() ->
+                controller.execute("avatarA"));
+
+        shopView.setEquipAvatarBAction(() ->
+                controller.execute("avatarB"));
+
+        shopView.setEquipAvatarCAction(() ->
+                controller.execute("avatarC"));
+
+        return this;
+    }
 
     public AppBuilder addSortTasksUseCase() {
         final SortTasksOutputBoundary outputBoundary = new SortTasksPresenter(addTaskViewModel);

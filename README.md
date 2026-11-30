@@ -104,10 +104,10 @@ Students often struggle with motivation, procrastination, and consistent study h
 | Team Member | MVP Use Case |
 |-------------|--------------|
 | Keerthi     | 1, 2, 3      |
+| Vishwa      | #      |
+| Member      | #     |
+| Member      | #     |
 | Member      | #      |
-| Member     | #     |
-| Member     | #     |
-| Member     | #      |
 
 ---
 

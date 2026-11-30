@@ -19,9 +19,16 @@ public class Main {
                     .addAddTaskView()
                     .addAddTaskUseCase()
                     .addCompleteTaskUseCase()
+                    .addSortTasksUseCase()
                     .addProfileView()
                     .addStudyModeView()
                     .addViewAccountUseCase()
+                    .addShopView()
+                    .addSignupView()
+                    .addSignupUseCase()
+                    .addLoginView()
+                    .addLoginUseCase()
+                    .addAccountNavigation()
                     .build();
             application.setSize(1100, 760);
             application.setLocationRelativeTo(null);

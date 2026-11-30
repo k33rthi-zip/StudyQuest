@@ -1,14 +1,14 @@
 package app;
 
 import view.StudyModeView;
-import View.AddTaskView;
-import View.HomeView;
-import View.ProfileView;
+import view.AddTaskView;
+import view.HomeView;
+import view.ProfileView;
 import java.awt.CardLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
-
+import java.util.ArrayList;
 import data_access.*;
 import entity.Avatar;
 import entity.StudyCharacter;
@@ -134,7 +134,7 @@ public class AppBuilder {
     private ViewAccountViewModel viewAccountViewModel;
     private ProfileView profileView;
     private static final String STUDY_PLAYLIST_URI =
-            "spotify:playlist:0G4agC55RqgTZTZ8ucPWCU;";
+            "spotify:playlist:0G4agC55RqgTZTZ8ucPWCU";
     private ShopViewModel shopViewModel;
     private ShopView shopView;
     private SignupViewModel signupViewModel;
@@ -160,20 +160,15 @@ public class AppBuilder {
             User currentUser =
                     userDataAccessObject.getCurrentUser();
 
+            if (currentUser == null) {
+                return;
+            }
+
             String username = currentUser.getUsername();
 
             int coins = currentUser
                     .getCharacter()
                     .getCoins();
-            User currentUser = userDataAccessObject.getCurrentUser();
-
-            if (currentUser == null) {
-                return;
-            }
-
-            studyMode.setUsername(currentUser.getUsername());
-
-            int coins = currentUser.getCharacter().getCoins();
 
             boolean spotifyConnected =
                     spotifyDataAccessObject.isConnected(username);
@@ -193,8 +188,8 @@ public class AppBuilder {
             );
         });
 
-        // here call setUsername, setLogOutAction, setShopAction
         cardPanel.add(homeView, HomeView.VIEW_NAME);
+
         return this;
     }
 
@@ -423,12 +418,6 @@ public class AppBuilder {
                 startController,
                 completeController,quitController, playMusicController,
                 stopMusicController
-        );
-
-        studyMode.setUsername(
-                userDataAccessObject.getCurrentUser().getUsername()
-                completeController,
-                quitController
         );
 
         studyMode.setBackToDashboardAction(() ->

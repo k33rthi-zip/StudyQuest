@@ -10,10 +10,11 @@ public class Wardrobe {
     List<Avatar> unpurchasedAvatars;
 
     public Wardrobe(){
-        Avatar avatarA = new Avatar("Avatar A", "../../../images/avatarA.png", 1);
-        Avatar avatarB = new Avatar("Avatar B", "../../../images/avatarB.png", 1);
+        Avatar avatarA = new Avatar("avatarA", "../../../images/avatarA.png", 1);
+        Avatar avatarB = new Avatar("avatarB", "../../../images/avatarB.png", 1);
+        Avatar avatarC = new Avatar("avatarC", "../../../images/avatarC.png", 1);
         this.currentAvatar = avatarA;
-        this.purchasedAvatars = Arrays.asList(avatarA, avatarB);
+        this.purchasedAvatars = Arrays.asList(avatarA, avatarB, avatarC);
         this.unpurchasedAvatars = new ArrayList<>();
     }
 
@@ -31,6 +32,16 @@ public class Wardrobe {
 
     public List<Avatar> getUnpurchasedAvatars(){
         return this.unpurchasedAvatars;
+    }
+
+    public Avatar getAvatar(String avatarName) {
+        for (Avatar avatar : purchasedAvatars) {
+            if (avatar.getAvatarName().equals(avatarName)) {
+                return avatar;
+            }
+        }
+
+        return null;
     }
 
 }

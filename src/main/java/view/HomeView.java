@@ -3,6 +3,7 @@ package view;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;
@@ -21,7 +22,8 @@ public class HomeView extends JPanel {
     private final JButton profileButton = Y2KStyle.button("Profile");
     private final JButton studyModeButton =
             Y2KStyle.button("Study Mode");
-
+    private final JButton affirmationButton =
+            Y2KStyle.button("Affirmation Space");
     private Runnable taskManagerAction = new Runnable() {
         @Override
         public void run() {
@@ -40,6 +42,7 @@ public class HomeView extends JPanel {
     private Runnable studyModeAction = () -> { };
 
     private Runnable profileAction = () -> { };
+    private Runnable affirmationAction = () -> { };
 
         public HomeView() {
             setLayout(new BorderLayout());
@@ -50,6 +53,7 @@ public class HomeView extends JPanel {
             logOutButton.addActionListener(event -> logOutAction.run());
             profileButton.addActionListener(event -> profileAction.run());
             studyModeButton.addActionListener(event -> studyModeAction.run());
+            affirmationButton.addActionListener(event -> affirmationAction.run());
     }
 
     public void setTaskManagerAction(Runnable action) {
@@ -70,6 +74,9 @@ public class HomeView extends JPanel {
         this.studyModeAction = action;
     }
 
+    public void setAffirmationAction(Runnable action) {
+            this.affirmationAction = action;
+    }
     public void setLogOutAction(Runnable action) {
         this.logOutAction = action;
     }
@@ -89,7 +96,7 @@ public class HomeView extends JPanel {
     private JPanel buildMenu() {
         final JPanel grid = new JPanel(new GridLayout(0, 1, 0, 16));
         grid.setBackground(Y2KStyle.SILVER);
-        grid.setBorder(BorderFactory.createEmptyBorder(30, 250, 30, 250));
+        grid.setBorder(BorderFactory.createEmptyBorder(30, 250, 30, 30));
         grid.add(taskManagerButton);
         grid.add(profileButton);
         grid.add(studyModeButton);
@@ -99,6 +106,16 @@ public class HomeView extends JPanel {
         section.setBackground(Y2KStyle.SILVER);
         section.setBorder(Y2KStyle.section("Main Menu"));
         section.add(grid, BorderLayout.CENTER);
+        section.add(buildSidePanel(), BorderLayout.EAST);
         return section;
+    }
+
+    private JPanel buildSidePanel() {
+            final JPanel side = new JPanel(new GridBagLayout());
+            side.setBackground(Y2KStyle.SILVER);
+            side.setPreferredSize(new Dimension(220,0));
+            affirmationButton.setPreferredSize(new Dimension(190, 145));
+            side.add(affirmationButton);
+            return side;
     }
 }

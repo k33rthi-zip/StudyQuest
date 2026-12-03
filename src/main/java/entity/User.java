@@ -73,5 +73,13 @@ public class User {
                 "Task integration not implemented yet");
     }
 
+    public List<Task> getTasks() {
+        return new java.util.ArrayList<>(tasks);
+    }
+
+    public void addTask(Task task) {
+        tasks.add(task);
+    }
+
 
 }

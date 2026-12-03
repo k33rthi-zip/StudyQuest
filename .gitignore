@@ -40,3 +40,7 @@ build/
 ### StudyQuest User Data ###
 /users.json
 /users.json.tmp
+
+# Local user data
+/data/users.json
+/data/users.json.tmp

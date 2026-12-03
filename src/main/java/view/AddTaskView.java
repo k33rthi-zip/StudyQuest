@@ -123,6 +123,20 @@ public class AddTaskView extends JPanel implements AddTaskViewModelListener {
         }
     }
 
+    public void refreshTasks() {
+        clearForm();
+
+        viewModel.setState(new AddTaskState());
+
+        taskTable.clearSelection();
+
+        setStatus("Task list loaded.", false);
+
+        viewModel.notifyStateChanged();
+
+        keepSortOrder();
+    }
+
     private JPanel buildWindow() {
         final JPanel window = new JPanel(new BorderLayout());
         window.setBackground(Y2KStyle.SILVER);

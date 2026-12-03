@@ -99,6 +99,14 @@ import view.StudyModeView;
 import interface_adapter.view_shop.ShopViewModel;
 import view.ShopView;
 
+import interface_adapter.generate_affirmation.AffirmationViewModel;
+import interface_adapter.generate_affirmation.GenerateAffirmationController;
+import interface_adapter.generate_affirmation.GenerateAffirmationPresenter;
+import use_case.generate_affirmation.GenerateAffirmationInputBoundary;
+import use_case.generate_affirmation.GenerateAffirmationInteractor;
+import use_case.generate_affirmation.GenerateAffirmationOutputBoundary;
+import view.AffirmationView;
+
 
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
@@ -141,6 +149,8 @@ public class AppBuilder {
     private SignupView signupView;
     private LoginViewModel loginViewModel;
     private LoginView loginView;
+    private AffirmationViewModel affirmationViewModel;
+    private AffirmationView affirmationView;
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
@@ -499,6 +509,35 @@ public class AppBuilder {
 
         shopView.setEquipAvatarCAction(() ->
                 controller.execute("avatarC"));
+
+        return this;
+    }
+
+    public AppBuilder addAffirmationView() {
+        affirmationViewModel = new AffirmationViewModel();
+        affirmationView = new AffirmationView(affirmationViewModel);
+
+        cardPanel.add(affirmationView, AffirmationViewModel.VIEW_NAME);
+
+        homeView.setAffirmationAction(() ->
+                cardLayout.show(cardPanel, AffirmationViewModel.VIEW_NAME));
+
+        affirmationView.setHomeAction(() ->
+                cardLayout.show(cardPanel, HomeView.VIEW_NAME));
+
+        return this;
+    }
+
+    public AppBuilder addGenerateAffirmationUseCase() {
+        final GenerateAffirmationOutputBoundary outputBoundary =
+                new GenerateAffirmationPresenter(affirmationViewModel);
+
+        final GenerateAffirmationInputBoundary interactor =
+                new GenerateAffirmationInteractor(
+                        new AffirmationDataAccessObject(), outputBoundary);
+
+        affirmationView.setGenerateAffirmationController(
+                new GenerateAffirmationController(interactor));
 
         return this;
     }

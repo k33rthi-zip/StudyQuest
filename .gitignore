@@ -36,3 +36,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### StudyQuest User Data ###
+/users.json
+/users.json.tmp

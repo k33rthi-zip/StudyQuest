@@ -6,4 +6,7 @@ public interface EquipAvatarUserDataAccessInterface {
 
     StudyCharacter getCharacter();
 
+    default void saveCurrentUser() {
+        // In-memory implementations do not require file saving.
+    }
 }

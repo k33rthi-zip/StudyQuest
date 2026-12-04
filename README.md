@@ -96,6 +96,73 @@ Students often struggle with motivation, procrastination, and consistent study h
 - 2a. There are no tasks → system shows the empty Task List and the "Create your first task!" hint → use case ends.
 
 **Success Outcome:** The task list shows the same tasks in the order the student chose.
+### Use Case 4: Select Study Duration
+
+**Primary Actor:** Student **Precondition:** The student has opened the Study Mode screen. **Trigger:** The student selects a study duration.
+
+**Main Success Scenario:**
+
+1. Student selects a study duration from the available options (15, 25, 30, 50 or 60 minutes).
+2. System validates the selected duration.
+3. System updates the selected study duration.
+4. System displays the selected duration on the Study Mode screen.
+
+**Extensions:**
+
+- 2a. The selected duration is invalid → system reports an error → return to step 1.
+
+**Success Outcome:** The selected study duration is stored and the student can start a study session.
+
+### Use Case 5: Start Study Session
+
+**Primary Actor:** Student **Precondition:** The student has opened the Study Mode screen and selected a valid study duration. **Trigger:** The student clicks the Start button.
+
+**Main Success Scenario:**
+
+1. Student clicks the Start button.
+2. System retrieves and validates the selected study duration.
+3. System creates a new study session with the selected duration and records the start time.
+4. System marks the study session as active.
+5. System starts the countdown timer and displays the remaining study time.
+
+**Extensions:**
+
+- 2a. The selected duration is invalid → system reports an error → return to the duration selection screen.
+
+**Success Outcome:** A study session is active and the countdown timer is running.
+
+### Use Case 6: Complete Study Session
+
+**Primary Actor:** Student **Precondition:** The student has an active study session. **Trigger:** The student completes the selected study duration.
+
+**Main Success Scenario:**
+
+1. Student studies for the selected duration.
+2. System verifies that the required study duration has elapsed.
+3. System marks the study session as completed.
+4. System calculates the coins earned (1 coin for every 5 minutes of the completed study session).
+5. System adds the earned coins to the student's character.
+6. System displays the successful completion of the study session and the number of coins earned.
+
+**Extensions:**
+
+- 2a. The required study duration has not elapsed → the study session remains active and no coins are awarded.
+
+**Success Outcome:** The study session is marked as completed and the student receives the corresponding coin reward.
+
+### Use Case 7: Quit Study Session
+
+**Primary Actor:** Student **Precondition:** The student has an active study session. **Trigger:** The student clicks the Quit button.
+
+**Main Success Scenario:**
+
+1. Student clicks the Quit button.
+2. System terminates the active study session.
+3. System marks the study session as quit.
+4. System stops the countdown timer.
+5. System returns the student to the study duration selection screen without awarding any coins.
+
+**Success Outcome:** The study session is terminated and no coins are awarded.
 
 ---
 

@@ -41,6 +41,8 @@ public class EquipAvatarInteractor implements EquipAvatarInputBoundary {
 
         wardrobe.equipAvatar(selectedAvatar);
 
+        dataAccess.saveCurrentUser();
+
         EquipAvatarOutputData outputData = new EquipAvatarOutputData(selectedAvatar);
 
         presenter.prepareSuccessView(outputData);

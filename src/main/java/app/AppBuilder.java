@@ -107,32 +107,26 @@ import use_case.generate_affirmation.GenerateAffirmationInteractor;
 import use_case.generate_affirmation.GenerateAffirmationOutputBoundary;
 import view.AffirmationView;
 
+import java.nio.file.Path;
+
 
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
     private final CardLayout cardLayout = new CardLayout();
 
-    private final InMemoryTaskDataAccessObject taskDataAccessObject =
-            new InMemoryTaskDataAccessObject();
     private final InMemoryStudySessionDataAccessObject
             studySessionDataAccessObject =
             new InMemoryStudySessionDataAccessObject();
     private final SpotifyDataAccessObject spotifyDataAccessObject =
             new SpotifyDataAccessObject();
-    private final User demoUser = new User(
-            "demo_user",
-            "demo_password",
-            new StudyCharacter(100, new Wardrobe()),
-            new ArrayList<>()
-    );
 
-    private final InMemoryViewAccountDataAccessObject
+    private final FileUserDataAccessObject
             userDataAccessObject =
-            new InMemoryViewAccountDataAccessObject(null);
-    // Placeholder character that holds the coins earned from completing tasks.
-    // Swap this for the logged-in user's StudyCharacter once login is wired in.
-    private final InMemoryCharacterDataAccessObject characterDataAccessObject =
-            new InMemoryCharacterDataAccessObject(new StudyCharacter(0, new Wardrobe()));
+            new FileUserDataAccessObject(
+                    Path.of("data", "users.json"));
+//
+//    private final InMemoryCharacterDataAccessObject characterDataAccessObject =
+//            new InMemoryCharacterDataAccessObject(new StudyCharacter(0, new Wardrobe()));
 
     private HomeView homeView;
     private AddTaskViewModel addTaskViewModel;
@@ -160,10 +154,16 @@ public class AppBuilder {
     public AppBuilder addHomeView() {
         homeView = new HomeView();
 
-        homeView.setTaskManagerAction(() ->
-                cardLayout.show(
-                        cardPanel,
-                        AddTaskViewModel.VIEW_NAME));
+        homeView.setTaskManagerAction(() -> {
+            if (userDataAccessObject.getCurrentUser() == null) {
+                return;
+            }
+
+            addTaskView.refreshTasks();
+
+            cardLayout.show(
+                    cardPanel, AddTaskViewModel.VIEW_NAME);
+        });
 
         homeView.setStudyModeAction(() -> {
 
@@ -443,17 +443,29 @@ public class AppBuilder {
     }
 
     public AppBuilder addAddTaskUseCase() {
-        final AddTaskOutputBoundary outputBoundary = new AddTaskPresenter(addTaskViewModel);
-        final AddTaskInputBoundary interactor = new AddTaskInteractor(taskDataAccessObject, outputBoundary);
-        addTaskView.setAddTaskController(new AddTaskController(interactor));
-        addTaskView.setBackToDashboardAction(() -> cardLayout.show(cardPanel, HomeView.VIEW_NAME));
+        final AddTaskOutputBoundary outputBoundary =
+                new AddTaskPresenter(addTaskViewModel);
+
+        final AddTaskInputBoundary interactor =
+                new AddTaskInteractor(
+                        userDataAccessObject, outputBoundary);
+
+        addTaskView.setAddTaskController(
+                new AddTaskController(interactor));
+
+        addTaskView.setBackToDashboardAction(() ->
+                cardLayout.show(cardPanel, HomeView.VIEW_NAME));
+
         return this;
     }
 
     public AppBuilder addCompleteTaskUseCase() {
         final CompleteTaskOutputBoundary outputBoundary = new CompleteTaskPresenter(addTaskViewModel);
-        final CompleteTaskInputBoundary interactor = new CompleteTaskInteractor(
-                taskDataAccessObject, characterDataAccessObject, outputBoundary);
+        final CompleteTaskInputBoundary interactor =
+                new CompleteTaskInteractor(
+                        userDataAccessObject,
+                        userDataAccessObject,
+                        outputBoundary);
         addTaskView.setCompleteTaskController(new CompleteTaskController(interactor));
         return this;
     }
@@ -493,8 +505,7 @@ public class AppBuilder {
                 new EquipAvatarPresenter(shopViewModel);
 
         final EquipAvatarUserDataAccessInterface equipAvatarDAO =
-                new InMemoryEquipAvatarDataAccessObject(
-                        userDataAccessObject);
+                userDataAccessObject;
 
         final EquipAvatarInputBoundary interactor = new EquipAvatarInteractor(equipAvatarDAO, outputBoundary);
 
@@ -544,7 +555,9 @@ public class AppBuilder {
 
     public AppBuilder addSortTasksUseCase() {
         final SortTasksOutputBoundary outputBoundary = new SortTasksPresenter(addTaskViewModel);
-        final SortTasksInputBoundary interactor = new SortTasksInteractor(taskDataAccessObject, outputBoundary);
+        final SortTasksInputBoundary interactor =
+                new SortTasksInteractor(
+                        userDataAccessObject, outputBoundary);
         addTaskView.setSortTasksController(new SortTasksController(interactor));
         return this;
     }

@@ -108,7 +108,15 @@ import use_case.generate_affirmation.GenerateAffirmationOutputBoundary;
 import view.AffirmationView;
 
 import java.nio.file.Path;
+import interface_adapter.connect_spotify.ConnectSpotifyController;
+import interface_adapter.connect_spotify.ConnectSpotifyPresenter;
+import interface_adapter.connect_spotify.ConnectSpotifyViewModel;
 
+import use_case.connect_spotify.ConnectSpotifyInputBoundary;
+import use_case.connect_spotify.ConnectSpotifyOutputBoundary;
+import use_case.connect_spotify.ConnectSpotifyInteractor;
+
+import javax.swing.SwingUtilities;
 
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
@@ -135,6 +143,7 @@ public class AppBuilder {
     private AddTaskView addTaskView;
     private ViewAccountViewModel viewAccountViewModel;
     private ProfileView profileView;
+    private ConnectSpotifyViewModel connectSpotifyViewModel;
     private static final String STUDY_PLAYLIST_URI =
             "spotify:playlist:0G4agC55RqgTZTZ8ucPWCU";
     private ShopViewModel shopViewModel;
@@ -334,6 +343,37 @@ public class AppBuilder {
 
         profileView.setBackToDashboardAction(() ->
                 cardLayout.show(cardPanel, HomeView.VIEW_NAME));
+
+        return this;
+    }
+
+    public AppBuilder addConnectSpotifyUseCase() {
+
+        connectSpotifyViewModel =
+                new ConnectSpotifyViewModel();
+
+        final ConnectSpotifyOutputBoundary presenter =
+                new ConnectSpotifyPresenter(
+                        connectSpotifyViewModel,
+                        action -> {
+                            if (SwingUtilities.isEventDispatchThread()) {
+                                action.run();
+                            } else {
+                                SwingUtilities.invokeLater(action);
+                            }
+                        });
+
+        final ConnectSpotifyInputBoundary interactor =
+                new ConnectSpotifyInteractor(
+                        spotifyDataAccessObject,
+                        presenter);
+
+        final ConnectSpotifyController controller =
+                new ConnectSpotifyController(interactor);
+
+        profileView.setSpotifyConnection(
+                controller,
+                connectSpotifyViewModel);
 
         return this;
     }

@@ -10,12 +10,17 @@ public class Wardrobe {
     List<Avatar> unpurchasedAvatars;
 
     public Wardrobe(){
-        Avatar avatarA = new Avatar("avatarA", "../../../images/avatarA.png", 1);
-        Avatar avatarB = new Avatar("avatarB", "../../../images/avatarB.png", 1);
-        Avatar avatarC = new Avatar("avatarC", "../../../images/avatarC.png", 1);
-        this.currentAvatar = avatarA;
-        this.purchasedAvatars = Arrays.asList(avatarA, avatarB, avatarC);
-        this.unpurchasedAvatars = new ArrayList<>();
+        Avatar viv = new Avatar("Viv", "images/viv.jpg", 100);
+        Avatar mike = new Avatar("Mike", "images/mike.jpg", 100);
+        Avatar daisy = new Avatar("Daisy", "images/daisy.jpg", 100);
+
+        Avatar otis = new Avatar("Otis", "images/otis.jpg", 100);
+        Avatar june = new Avatar("June", "images/june.jpg", 100);
+        Avatar rocco = new Avatar("Rocco", "images/rocco.jpg", 100);
+
+        this.currentAvatar = viv;
+        this.purchasedAvatars = new ArrayList<>(Arrays.asList(viv, mike, daisy));
+        this.unpurchasedAvatars = new ArrayList<>(Arrays.asList(otis, june, rocco));
     }
 
     public void equipAvatar(Avatar selectedAvatar){
@@ -34,8 +39,27 @@ public class Wardrobe {
         return this.unpurchasedAvatars;
     }
 
-    public Avatar getAvatar(String avatarName) {
+    public void purchaseAvatar(Avatar selectedAvatar){
+        for (int i = 0; i < unpurchasedAvatars.size(); i++){
+            if (unpurchasedAvatars.get(i).getAvatarName() == selectedAvatar.getAvatarName()){
+                purchasedAvatars.add(unpurchasedAvatars.get(i));
+                unpurchasedAvatars.remove(i);
+            }
+        }
+    }
+
+    public Avatar getPurchasedAvatar(String avatarName) {
         for (Avatar avatar : purchasedAvatars) {
+            if (avatar.getAvatarName().equals(avatarName)) {
+                return avatar;
+            }
+        }
+
+        return null;
+    }
+
+    public Avatar getUnpurchasedAvatar(String avatarName) {
+        for (Avatar avatar : unpurchasedAvatars) {
             if (avatar.getAvatarName().equals(avatarName)) {
                 return avatar;
             }

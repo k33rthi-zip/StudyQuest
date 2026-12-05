@@ -1,5 +1,11 @@
 package app;
 
+import interface_adapter.purchase_avatar.PurchaseAvatarController;
+import interface_adapter.purchase_avatar.PurchaseAvatarPresenter;
+import use_case.purchase_avatar.PurchaseAvatarInputBoundary;
+import use_case.purchase_avatar.PurchaseAvatarInteractor;
+import use_case.purchase_avatar.PurchaseAvatarOutputBoundary;
+import use_case.purchase_avatar.PurchaseAvatarUserDataAccessInterface;
 import view.StudyModeView;
 import view.AddTaskView;
 import view.HomeView;
@@ -9,6 +15,8 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
 import java.util.ArrayList;
+import java.util.List;
+
 import data_access.*;
 import entity.Avatar;
 import entity.StudyCharacter;
@@ -461,8 +469,14 @@ public class AppBuilder {
             }
 
             Avatar currentAvatar = currentUser.getCharacter().getWardrobe().getCurrentAvatar();
+            List<Avatar> purchasedAvatars = currentUser.getCharacter().getWardrobe().getPurchasedAvatars();
+            List<Avatar> unpurchasedAvatars = currentUser.getCharacter().getWardrobe().getUnpurchasedAvatars();
+            int coins = currentUser.getCharacter().getCoins();
 
             shopViewModel.getState().setCurrentAvatar(currentAvatar);
+            shopViewModel.getState().setPurchasedAvatars(purchasedAvatars);
+            shopViewModel.getState().setUnpurchasedAvatars(unpurchasedAvatars);
+            shopViewModel.getState().setCoins(coins);
 
             shopViewModel.firePropertyChanged();
 
@@ -471,8 +485,7 @@ public class AppBuilder {
 
         cardPanel.add(shopView, ShopViewModel.VIEW_NAME);
 
-        shopView.setHomeAction(() ->
-                cardLayout.show(cardPanel, HomeView.VIEW_NAME));
+        shopView.setHomeAction(() -> cardLayout.show(cardPanel, HomeView.VIEW_NAME));
 
         return this;
     }
@@ -488,17 +501,27 @@ public class AppBuilder {
 
         final EquipAvatarInputBoundary interactor = new EquipAvatarInteractor(equipAvatarDAO, outputBoundary);
 
-        final EquipAvatarController controller =
-                new EquipAvatarController(interactor);
+        final EquipAvatarController controller = new EquipAvatarController(interactor);
 
-        shopView.setEquipAvatarAAction(() ->
-                controller.execute("avatarA"));
+        shopView.setEquipAvatarController(controller);
 
-        shopView.setEquipAvatarBAction(() ->
-                controller.execute("avatarB"));
+        return this;
+    }
 
-        shopView.setEquipAvatarCAction(() ->
-                controller.execute("avatarC"));
+    public AppBuilder addPurchaseAvatarUseCase() {
+
+        final PurchaseAvatarOutputBoundary outputBoundary =
+                new PurchaseAvatarPresenter(shopViewModel);
+
+        final PurchaseAvatarUserDataAccessInterface purchaseAvatarDAO =
+                new InMemoryPurchaseAvatarDataAccessObject(
+                        userDataAccessObject);
+
+        final PurchaseAvatarInputBoundary interactor = new PurchaseAvatarInteractor(purchaseAvatarDAO, outputBoundary);
+
+        final PurchaseAvatarController controller = new PurchaseAvatarController(interactor);
+
+        shopView.setPurchaseAvatarController(controller);
 
         return this;
     }

@@ -98,81 +98,150 @@ Students often struggle with motivation, procrastination, and consistent study h
 **Success Outcome:** The task list shows the same tasks in the order the student chose.
 ### Use Case 4: Select Study Duration
 
-**Primary Actor:** Student **Precondition:** The student has opened the Study Mode screen. **Trigger:** The student selects a study duration.
+**Primary Actor:** Student  
+**Precondition:** The student has opened the Study Mode screen and does not have an active study session.  
+**Trigger:** The student selects a study duration.
 
 **Main Success Scenario:**
 
 1. Student selects a study duration from the available options (15, 25, 30, 50 or 60 minutes).
 2. System validates the selected duration.
 3. System updates the selected study duration.
-4. System displays the selected duration on the Study Mode screen.
+4. System displays the corresponding study time and potential coin reward.
 
 **Extensions:**
 
 - 2a. The selected duration is invalid → system reports an error → return to step 1.
 
-**Success Outcome:** The selected study duration is stored and the student can start a study session.
+**Success Outcome:** The selected study duration is updated and the student can start a study session.
 
 ### Use Case 5: Start Study Session
 
-**Primary Actor:** Student **Precondition:** The student has opened the Study Mode screen and selected a valid study duration. **Trigger:** The student clicks the Start button.
+**Primary Actor:** Student  
+**Precondition:** The student is logged in, has opened the Study Mode screen, has selected a valid study duration, and does not have an active study session.  
+**Trigger:** The student clicks the Start Session button.
 
 **Main Success Scenario:**
 
-1. Student clicks the Start button.
-2. System retrieves and validates the selected study duration.
+1. Student clicks the Start Session button.
+2. System validates the student's username, selected duration and absence of an existing active study session.
 3. System creates a new study session with the selected duration and records the start time.
-4. System marks the study session as active.
+4. System stores the study session and marks it as active.
 5. System starts the countdown timer and displays the remaining study time.
+6. System disables duration selection and dashboard navigation and replaces the Start Session button with the Quit Session button.
 
 **Extensions:**
 
-- 2a. The selected duration is invalid → system reports an error → return to the duration selection screen.
+- 2a. No username is provided → system reports that the student must be logged in → use case ends.
+- 2b. The selected duration is invalid → system reports an error → return to duration selection.
+- 2c. The student already has an active study session → system reports an error → the existing session remains unchanged.
 
 **Success Outcome:** A study session is active and the countdown timer is running.
 
 ### Use Case 6: Complete Study Session
 
-**Primary Actor:** Student **Precondition:** The student has an active study session. **Trigger:** The student completes the selected study duration.
+**Primary Actor:** Student  
+**Precondition:** The student has an active study session.  
+**Trigger:** The selected study duration elapses.
 
 **Main Success Scenario:**
 
 1. Student studies for the selected duration.
-2. System verifies that the required study duration has elapsed.
+2. System verifies that the student has an active study session and that the required duration has elapsed.
 3. System marks the study session as completed.
 4. System calculates the coins earned (1 coin for every 5 minutes of the completed study session).
 5. System adds the earned coins to the student's character.
-6. System displays the successful completion of the study session and the number of coins earned.
+6. System displays a completion message and the number of coins earned.
+7. System returns the interface to its inactive state, enabling duration selection and dashboard navigation.
 
 **Extensions:**
 
-- 2a. The required study duration has not elapsed → the study session remains active and no coins are awarded.
+- 2a. No valid username is provided → system reports an error → use case ends.
+- 2b. No active study session exists → system reports an error → no coins are awarded.
+- 2c. The required study duration has not elapsed → the study session remains active and no coins are awarded.
+- 2d. The study session has already been completed or terminated → no additional coins are awarded.
 
 **Success Outcome:** The study session is marked as completed and the student receives the corresponding coin reward.
 
 ### Use Case 7: Quit Study Session
 
-**Primary Actor:** Student **Precondition:** The student has an active study session. **Trigger:** The student clicks the Quit button.
+**Primary Actor:** Student  
+**Precondition:** The student has an active study session.  
+**Trigger:** The student clicks the Quit Session button.
 
 **Main Success Scenario:**
 
-1. Student clicks the Quit button.
-2. System terminates the active study session.
-3. System marks the study session as quit.
-4. System stops the countdown timer.
-5. System returns the student to the study duration selection screen without awarding any coins.
+1. Student clicks the Quit Session button.
+2. System displays a confirmation message informing the student that no coins will be awarded.
+3. Student confirms the decision to quit.
+4. System verifies that the study session is active and has not already reached its completion time.
+5. System marks the study session as quit.
+6. System stops the countdown timer.
+7. System returns the interface to its inactive state without awarding any coins.
 
-**Success Outcome:** The study session is terminated and no coins are awarded.
+**Extensions:**
 
+- 3a. Student cancels the confirmation → the study session continues.
+- 4a. No valid username is provided → system reports an error → use case ends.
+- 4b. No active study session exists → system reports an error → use case ends.
+- 4c. The study duration elapses while the confirmation is displayed → the session is completed instead of being quit.
+
+**Success Outcome:** The study session is terminated and no coins are awarded for quitting.
+
+### Use Case 8: Play Study Music
+
+**Primary Actor:** Student  
+**Secondary Actor:** Spotify  
+**Precondition:** The student has opened the Study Mode screen and connected their Spotify account.  
+**Trigger:** The student clicks the Play Music button.
+
+**Main Success Scenario:**
+
+1. Student clicks the Play Music button.
+2. System verifies that the student is logged in and has connected their Spotify account.
+3. System requests playback of the predefined study playlist through Spotify.
+4. Spotify begins playing the study playlist.
+5. System updates the music playback status and enables the Stop Music button.
+
+**Extensions:**
+
+- 2a. No valid username is provided → system reports an error → use case ends.
+- 2b. Spotify is not connected → system prevents playback and directs the student to connect Spotify through their profile.
+- 3a. Spotify playback fails due to account restrictions, unavailable playback devices, authentication issues or network errors → system reports an error.
+
+**Success Outcome:** The study playlist plays through the student's connected Spotify account.
+
+### Use Case 9: Stop Study Music
+
+**Primary Actor:** Student  
+**Secondary Actor:** Spotify  
+**Precondition:** The student has connected their Spotify account and study music is playing.  
+**Trigger:** The student clicks the Stop Music button.
+
+**Main Success Scenario:**
+
+1. Student clicks the Stop Music button.
+2. System verifies that the student is logged in and has connected their Spotify account.
+3. System sends a request to pause Spotify playback.
+4. Spotify pauses the study playlist.
+5. System updates the music playback status and enables the Play Music button.
+
+**Extensions:**
+
+- 2a. No valid username is provided → system reports an error → use case ends.
+- 2b. Spotify is not connected → system prevents the playback request.
+- 3a. Spotify fails to pause playback → system reports an error.
+
+**Success Outcome:** Study music is paused without interrupting the student's study session or countdown.
 ---
 
 ## Minimal Viable Product (MVP)
 
 | Team Member | MVP Use Case |
 |-------------|--------------|
-| Keerthi     | 1, 2, 3      |
+| Keerthi     | # 1, 2, 3      |
 | Vishwa      | #      |
-| Member      | #     |
+| Arwa        | # 4, 5, 6, 7, 8, 9|
 | Member      | #     |
 | Member      | #      |
 
@@ -194,6 +263,33 @@ Students often struggle with motivation, procrastination, and consistent study h
 - Date
 - Boolean Completed
 
+ ### Entity 3: StudySession
+
+Represents an individual timed study session initiated by a student. It encapsulates the session's duration, progress, completion status and reward calculation.
+
+**Attributes**
+
+- `plannedMinutes`: The selected duration of the study session.
+- `minutesCompleted`: The number of study minutes completed.
+- `status`: The current status of the session (In Progress, Completed or Quit).
+- `startTime`: The time at which the study session began.
+
+**Methods**
+
+- `getPlannedMinutes()`: Returns the planned study duration.
+- `getRemainingSeconds()`: Calculates the remaining study time.
+- `getStartTime()`: Returns the session's start time.
+- `isFinished()`: Determines whether the required duration has elapsed.
+- `complete()`: Marks an eligible study session as completed.
+- `quit()`: Terminates an active study session.
+- `earnCoin()`: Calculates the coin reward for a completed study session.
+
+**Business Rules**
+
+- Only completed study sessions earn coins.
+- Students earn one coin for every five minutes of a completed session.
+- Quitting a study session does not award coins.
+- A student cannot start another study session while one is already active. 
 **Methods**
 
 - `calculateCoins()`
@@ -203,9 +299,40 @@ Students often struggle with motivation, procrastination, and consistent study h
 
 ## API Usage
 
-**API Name:**
-**Documentation:** [Link]
+### Spotify Web API
+
+**API Name:** Spotify Web API
+
+**Documentation:** [Spotify Web API Documentation](https://developer.spotify.com/documentation/web-api)
+
 **How it is used in the program:**
+
+StudyQuest integrates the Spotify Web API to allow students to listen to a predefined study playlist while completing study sessions. Students can connect their Spotify accounts through their profile and control music playback directly from the Study Mode screen.
+
+The application uses OAuth 2.0 with Proof Key for Code Exchange (PKCE) to authorize access to the student's Spotify account. Access tokens are refreshed when necessary.
+
+**API Endpoints**
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| PUT | `/v1/me/player/play` | Start playback of the study playlist |
+| PUT | `/v1/me/player/pause` | Pause music playback |
+| POST | `/api/token` | Obtain or refresh access tokens |
+
+**Authorization Scopes**
+
+- `user-read-playback-state`
+- `user-modify-playback-state`
+
+**Limitations**
+
+- An internet connection is required.
+- Spotify playback control requires an eligible Spotify Premium account and an available playback device.
+- Spotify application access restrictions may apply.
+- Music playback is independent of the study countdown.
+- Students must connect their Spotify account before accessing music controls.
+
+The Spotify integration follows Clean Architecture by separating API communication from the business logic of the Play Study Music and Stop Study Music use cases.
 
 ---
 
@@ -220,7 +347,6 @@ Students often struggle with motivation, procrastination, and consistent study h
 ## How to Run
 
 TO DO [Instructions for running the program.]
-
 ---
 
 ## Notes

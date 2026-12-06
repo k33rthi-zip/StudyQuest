@@ -1,267 +1,284 @@
 package view;
 
+import interfaceadapter.connectspotify.ConnectSpotifyController;
+import interfaceadapter.connectspotify.ConnectSpotifyState;
+import interfaceadapter.connectspotify.ConnectSpotifyViewModel;
+import interfaceadapter.viewaccount.ViewAccountState;
+import interfaceadapter.viewaccount.ViewAccountViewModel;
+import interfaceadapter.viewaccount.ViewAccountViewModelListener;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
-
+import java.util.concurrent.ExecutionException;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-
-import interface_adapter.view_account.ViewAccountState;
-import interface_adapter.view_account.ViewAccountViewModel;
-import interface_adapter.view_account.ViewAccountViewModelListener;
-
 import javax.swing.SwingWorker;
-import java.util.concurrent.ExecutionException;
-import interface_adapter.connect_spotify.ConnectSpotifyController;
-import interface_adapter.connect_spotify.ConnectSpotifyState;
-import interface_adapter.connect_spotify.ConnectSpotifyViewModel;
 
+/**
+ * The view for the Profile page: shows account information and the Spotify connection.
+ */
 public class ProfileView extends JPanel
-        implements ViewAccountViewModelListener {
+    implements ViewAccountViewModelListener {
 
-    private final ViewAccountViewModel viewModel;
-    private ConnectSpotifyViewModel spotifyViewModel;
+  private final ViewAccountViewModel viewModel;
+  private ConnectSpotifyViewModel spotifyViewModel;
 
-    private ConnectSpotifyController connectSpotifyController;
+  private ConnectSpotifyController connectSpotifyController;
 
-    private final JButton connectSpotifyButton =
-            Y2KStyle.button("Connect Spotify");
+  private final JButton connectSpotifyButton =
+      Y2kStyle.button("Connect Spotify");
 
-    private final JLabel spotifyStatusLabel =
-            Y2KStyle.label("Not connected");
+  private final JLabel spotifyStatusLabel =
+      Y2kStyle.label("Not connected");
 
-    private boolean spotifyBusy = false;
+  private boolean spotifyBusy = false;
 
-    private final JLabel usernameValue = Y2KStyle.label("-");
-    private final JLabel coinsValue = Y2KStyle.label("-");
-    private final JLabel statusLabel = Y2KStyle.label("Profile not loaded.");
+  private final JLabel usernameValue = Y2kStyle.label("-");
+  private final JLabel coinsValue = Y2kStyle.label("-");
+  private final JLabel statusLabel = Y2kStyle.label("Profile not loaded.");
 
-    private final JButton backButton =
-            Y2KStyle.button("Back to Dashboard >");
+  private final JButton backButton =
+      Y2kStyle.button("Back to Dashboard >");
 
-    private Runnable backToDashboardAction = () -> { };
+  private Runnable backToDashboardAction = () -> {
+  };
 
-    public ProfileView(ViewAccountViewModel viewModel) {
-        this.viewModel = viewModel;
-        this.viewModel.addListener(this);
+  /**
+   * Constructs the Profile page view.
+   *
+   * @param viewModel the view model this view listens to
+   */
+  public ProfileView(ViewAccountViewModel viewModel) {
+    this.viewModel = viewModel;
+    this.viewModel.addListener(this);
 
-        setLayout(new BorderLayout(0, 8));
-        setBackground(Y2KStyle.SILVER);
+    setLayout(new BorderLayout(0, 8));
+    setBackground(Y2kStyle.SILVER);
 
-        add(Y2KStyle.titleBar("StudyQuest - Profile", backButton),
-                BorderLayout.NORTH);
+    add(Y2kStyle.titleBar("StudyQuest - Profile", backButton),
+        BorderLayout.NORTH);
 
-        JPanel infoPanel = new JPanel(new GridLayout(3, 2, 12, 10));
-        infoPanel.setBackground(Y2KStyle.SILVER);
-        infoPanel.setBorder(Y2KStyle.section("Account Information"));
-        infoPanel.add(Y2KStyle.label("Username:"));
-        infoPanel.add(usernameValue);
-        infoPanel.add(Y2KStyle.label("Coins:"));
-        infoPanel.add(coinsValue);
+    JPanel infoPanel = new JPanel(new GridLayout(3, 2, 12, 10));
+    infoPanel.setBackground(Y2kStyle.SILVER);
+    infoPanel.setBorder(Y2kStyle.section("Account Information"));
+    infoPanel.add(Y2kStyle.label("Username:"));
+    infoPanel.add(usernameValue);
+    infoPanel.add(Y2kStyle.label("Coins:"));
+    infoPanel.add(coinsValue);
 
-        JPanel spotifyPanel = new JPanel(
-                new GridLayout(2, 1, 0, 4));
+    JPanel spotifyPanel = new JPanel(
+        new GridLayout(2, 1, 0, 4));
 
-        spotifyPanel.setOpaque(false);
+    spotifyPanel.setOpaque(false);
 
-        spotifyPanel.add(connectSpotifyButton);
-        spotifyPanel.add(spotifyStatusLabel);
+    spotifyPanel.add(connectSpotifyButton);
+    spotifyPanel.add(spotifyStatusLabel);
 
-        infoPanel.add(Y2KStyle.label("Spotify:"));
-        infoPanel.add(spotifyPanel);
+    infoPanel.add(Y2kStyle.label("Spotify:"));
+    infoPanel.add(spotifyPanel);
 
-        JPanel body = new JPanel(new BorderLayout());
-        body.setBackground(Y2KStyle.SILVER);
-        body.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        body.add(infoPanel, BorderLayout.NORTH);
+    JPanel body = new JPanel(new BorderLayout());
+    body.setBackground(Y2kStyle.SILVER);
+    body.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    body.add(infoPanel, BorderLayout.NORTH);
 
-        add(body, BorderLayout.CENTER);
-        add(statusLabel, BorderLayout.SOUTH);
+    add(body, BorderLayout.CENTER);
+    add(statusLabel, BorderLayout.SOUTH);
 
-        backButton.addActionListener(event ->
-                backToDashboardAction.run());
+    backButton.addActionListener(event ->
+        backToDashboardAction.run());
 
-        connectSpotifyButton.setEnabled(false);
+    connectSpotifyButton.setEnabled(false);
 
-        connectSpotifyButton.addActionListener(
-                event -> connectSpotify());
+    connectSpotifyButton.addActionListener(
+        event -> connectSpotify());
+  }
+
+  public void setBackToDashboardAction(Runnable action) {
+    this.backToDashboardAction = action;
+  }
+
+  /**
+   * Connects this view to the Connect Spotify controller and view model.
+   *
+   * @param controller the controller that starts the Spotify connection
+   * @param spotifyViewModel the view model holding the Spotify connection state
+   */
+  public void setSpotifyConnection(
+      ConnectSpotifyController controller,
+      ConnectSpotifyViewModel spotifyViewModel) {
+
+    this.connectSpotifyController = controller;
+    this.spotifyViewModel = spotifyViewModel;
+
+    this.spotifyViewModel.addListener(
+        this::renderSpotifyState);
+  }
+
+  private String getCurrentProfileUsername() {
+
+    ViewAccountState state = viewModel.getState();
+
+    if (!state.getError().isEmpty()) {
+      return null;
     }
 
-    public void setBackToDashboardAction(Runnable action) {
-        this.backToDashboardAction = action;
+    String username = state.getUsername();
+
+    if (username == null || username.isBlank()) {
+      return null;
     }
-    public void setSpotifyConnection(
-            ConnectSpotifyController controller,
-            ConnectSpotifyViewModel spotifyViewModel) {
 
-        this.connectSpotifyController = controller;
-        this.spotifyViewModel = spotifyViewModel;
+    return username;
+  }
 
-        this.spotifyViewModel.addListener(
-                this::renderSpotifyState);
+  private void connectSpotify() {
+
+    String username = getCurrentProfileUsername();
+
+    if (spotifyBusy
+        || username == null
+        || connectSpotifyController == null) {
+      return;
     }
-    private String getCurrentProfileUsername() {
 
-        ViewAccountState state = viewModel.getState();
+    spotifyBusy = true;
 
-        if (!state.getError().isEmpty()) {
+    connectSpotifyButton.setEnabled(false);
+    connectSpotifyButton.setText("Connecting...");
+    spotifyStatusLabel.setText(
+        "Please authorize Spotify in your browser.");
+
+    backButton.setEnabled(false);
+
+    SwingWorker<Void, Void> worker =
+        new SwingWorker<Void, Void>() {
+
+          @Override
+          protected Void doInBackground() {
+
+            connectSpotifyController.execute(username);
+
             return null;
-        }
+          }
 
-        String username = state.getUsername();
+          @Override
+          protected void done() {
 
-        if (username == null || username.isBlank()) {
-            return null;
-        }
+            spotifyBusy = false;
+            backButton.setEnabled(true);
 
-        return username;
-    }
-    private void connectSpotify() {
+            try {
+              get();
+              renderSpotifyState();
 
-        String username = getCurrentProfileUsername();
+            } catch (InterruptedException exception) {
 
-        if (spotifyBusy
-                || username == null
-                || connectSpotifyController == null) {
-            return;
-        }
+              Thread.currentThread().interrupt();
+              showSpotifyWorkerError();
 
-        spotifyBusy = true;
+            } catch (ExecutionException exception) {
 
-        connectSpotifyButton.setEnabled(false);
-        connectSpotifyButton.setText("Connecting...");
-        spotifyStatusLabel.setText(
-                "Please authorize Spotify in your browser.");
+              showSpotifyWorkerError();
+            }
+          }
+        };
 
-        backButton.setEnabled(false);
+    worker.execute();
+  }
 
-        SwingWorker<Void, Void> worker =
-                new SwingWorker<Void, Void>() {
+  private void showSpotifyWorkerError() {
 
-                    @Override
-                    protected Void doInBackground() {
+    connectSpotifyButton.setText("Connect Spotify");
 
-                        connectSpotifyController.execute(username);
+    connectSpotifyButton.setEnabled(
+        getCurrentProfileUsername() != null);
 
-                        return null;
-                    }
+    spotifyStatusLabel.setText(
+        "Unable to connect. Please try again.");
+  }
 
-                    @Override
-                    protected void done() {
+  private void renderSpotifyState() {
 
-                        spotifyBusy = false;
-                        backButton.setEnabled(true);
-
-                        try {
-                            get();
-                            renderSpotifyState();
-
-                        } catch (InterruptedException exception) {
-
-                            Thread.currentThread().interrupt();
-                            showSpotifyWorkerError();
-
-                        } catch (ExecutionException exception) {
-
-                            showSpotifyWorkerError();
-                        }
-                    }
-                };
-
-        worker.execute();
-    }
-    private void showSpotifyWorkerError() {
-
-        connectSpotifyButton.setText("Connect Spotify");
-
-        connectSpotifyButton.setEnabled(
-                getCurrentProfileUsername() != null);
-
-        spotifyStatusLabel.setText(
-                "Unable to connect. Please try again.");
-    }
-    private void renderSpotifyState() {
-
-        if (spotifyViewModel == null) {
-            return;
-        }
-
-        ConnectSpotifyState state =
-                spotifyViewModel.getState();
-
-        String username = getCurrentProfileUsername();
-
-        if (username == null
-                || !username.equals(state.getUsername())) {
-            return;
-        }
-
-        if (!state.getError().isEmpty()) {
-
-            spotifyStatusLabel.setText(state.getError());
-
-            connectSpotifyButton.setText("Connect Spotify");
-            connectSpotifyButton.setEnabled(!spotifyBusy);
-
-        } else if (state.isConnected()) {
-
-            spotifyStatusLabel.setText("Connected");
-
-            connectSpotifyButton.setText("Spotify Connected");
-            connectSpotifyButton.setEnabled(false);
-
-        } else {
-
-            spotifyStatusLabel.setText("Not connected");
-
-            connectSpotifyButton.setText("Connect Spotify");
-            connectSpotifyButton.setEnabled(!spotifyBusy);
-        }
-    }
-    private void refreshSpotifyStatus() {
-
-        if (spotifyBusy) {
-            return;
-        }
-
-        String username = getCurrentProfileUsername();
-
-        connectSpotifyButton.setText("Connect Spotify");
-        connectSpotifyButton.setEnabled(false);
-
-        if (username == null
-                || connectSpotifyController == null) {
-
-            spotifyStatusLabel.setText("Not connected");
-            return;
-        }
-
-        spotifyStatusLabel.setText("Checking connection...");
-
-        connectSpotifyController
-                .refreshConnectionStatus(username);
+    if (spotifyViewModel == null) {
+      return;
     }
 
-    @Override
-    public void stateChanged() {
-        ViewAccountState state = viewModel.getState();
+    ConnectSpotifyState state =
+        spotifyViewModel.getState();
 
-        if (!state.getError().isEmpty()) {
-            usernameValue.setText("-");
-            coinsValue.setText("-");
-            statusLabel.setText(state.getError());
-            statusLabel.setForeground(Y2KStyle.ERROR_RED);
-        }
-        else {
-            usernameValue.setText(state.getUsername());
-            coinsValue.setText(Integer.toString(state.getCoins()));
-            statusLabel.setText("Profile loaded.");
-            statusLabel.setForeground(Color.BLACK);
-        }
-        refreshSpotifyStatus();
+    String username = getCurrentProfileUsername();
+
+    if (username == null
+        || !username.equals(state.getUsername())) {
+      return;
     }
+
+    if (!state.getError().isEmpty()) {
+
+      spotifyStatusLabel.setText(state.getError());
+
+      connectSpotifyButton.setText("Connect Spotify");
+      connectSpotifyButton.setEnabled(!spotifyBusy);
+
+    } else if (state.isConnected()) {
+
+      spotifyStatusLabel.setText("Connected");
+
+      connectSpotifyButton.setText("Spotify Connected");
+      connectSpotifyButton.setEnabled(false);
+
+    } else {
+
+      spotifyStatusLabel.setText("Not connected");
+
+      connectSpotifyButton.setText("Connect Spotify");
+      connectSpotifyButton.setEnabled(!spotifyBusy);
+    }
+  }
+
+  private void refreshSpotifyStatus() {
+
+    if (spotifyBusy) {
+      return;
+    }
+
+    String username = getCurrentProfileUsername();
+
+    connectSpotifyButton.setText("Connect Spotify");
+    connectSpotifyButton.setEnabled(false);
+
+    if (username == null
+        || connectSpotifyController == null) {
+
+      spotifyStatusLabel.setText("Not connected");
+      return;
+    }
+
+    spotifyStatusLabel.setText("Checking connection...");
+
+    connectSpotifyController
+        .refreshConnectionStatus(username);
+  }
+
+  @Override
+  public void stateChanged() {
+    ViewAccountState state = viewModel.getState();
+
+    if (!state.getError().isEmpty()) {
+      usernameValue.setText("-");
+      coinsValue.setText("-");
+      statusLabel.setText(state.getError());
+      statusLabel.setForeground(Y2kStyle.ERROR_RED);
+    } else {
+      usernameValue.setText(state.getUsername());
+      coinsValue.setText(Integer.toString(state.getCoins()));
+      statusLabel.setText("Profile loaded.");
+      statusLabel.setForeground(Color.BLACK);
+    }
+    refreshSpotifyStatus();
+  }
 
 }

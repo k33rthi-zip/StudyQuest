@@ -25,11 +25,15 @@ public class Main {
                     .addViewAccountUseCase()
                     .addShopView()
                     .addEquipAvatarUseCase()
+                    .addPurchaseAvatarUseCase()
                     .addSignupView()
                     .addSignupUseCase()
                     .addLoginView()
                     .addLoginUseCase()
                     .addAccountNavigation()
+                    .addAffirmationView()
+                    .addGenerateAffirmationUseCase()
+                    .addConnectSpotifyUseCase()
                     .build();
             application.setSize(1100, 760);
             application.setLocationRelativeTo(null);

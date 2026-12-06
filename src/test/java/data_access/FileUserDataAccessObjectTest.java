@@ -299,7 +299,7 @@ public class FileUserDataAccessObjectTest {
                 user.getCharacter().getWardrobe();
 
         wardrobe.equipAvatar(
-                wardrobe.getAvatar("avatarB"));
+                wardrobe.getPurchasedAvatar("Viv"));
 
         dao.save(user);
 
@@ -311,7 +311,7 @@ public class FileUserDataAccessObjectTest {
                         .getCharacter().getWardrobe();
 
         assertEquals(
-                "avatarB",
+                "Viv",
                 loadedWardrobe.getCurrentAvatar()
                         .getAvatarName());
 
@@ -319,7 +319,7 @@ public class FileUserDataAccessObjectTest {
                 3, loadedWardrobe.getPurchasedAvatars().size());
 
         assertTrue(
-                loadedWardrobe.getUnpurchasedAvatars().isEmpty());
+                !loadedWardrobe.getUnpurchasedAvatars().isEmpty());
     }
 
     @Test
@@ -330,9 +330,8 @@ public class FileUserDataAccessObjectTest {
                 new FileUserDataAccessObject(filePath);
 
         Wardrobe wardrobe = Wardrobe.fromStoredState(
-                "avatarB",
-                List.of("avatarA", "avatarB"),
-                List.of("avatarC"));
+                List.of("Viv", "Mike", "Daisy"),
+                List.of("Otis", "June", "Rocco"));
 
         User user = new User(
                 "student01",
@@ -350,20 +349,20 @@ public class FileUserDataAccessObjectTest {
                         .getCharacter().getWardrobe();
 
         assertEquals(
-                2, loadedWardrobe.getPurchasedAvatars().size());
+                3, loadedWardrobe.getPurchasedAvatars().size());
 
         assertEquals(
-                1, loadedWardrobe.getUnpurchasedAvatars().size());
+                3, loadedWardrobe.getUnpurchasedAvatars().size());
 
         assertEquals(
-                "avatarC",
+                "Otis",
                 loadedWardrobe.getUnpurchasedAvatars()
                         .get(0).getAvatarName());
 
-        assertNull(loadedWardrobe.getAvatar("avatarC"));
+        assertNull(loadedWardrobe.getPurchasedAvatar("Otis"));
 
         assertEquals(
-                "avatarB",
+                "Viv",
                 loadedWardrobe.getCurrentAvatar()
                         .getAvatarName());
     }
@@ -449,7 +448,7 @@ public class FileUserDataAccessObjectTest {
                 dao.getCharacter().getWardrobe();
 
         wardrobe.equipAvatar(
-                wardrobe.getAvatar("avatarC"));
+                wardrobe.getPurchasedAvatar("Viv"));
 
         dao.saveCurrentUser();
 
@@ -460,7 +459,7 @@ public class FileUserDataAccessObjectTest {
                 newDao.get("student01"));
 
         assertEquals(
-                "avatarC",
+                "Viv",
                 newDao.getCharacter()
                         .getWardrobe()
                         .getCurrentAvatar()

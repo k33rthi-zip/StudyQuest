@@ -1,11 +1,15 @@
 
 package view;
 
+import entity.Avatar;
+import interface_adapter.equip_avatar.EquipAvatarController;
+import interface_adapter.purchase_avatar.PurchaseAvatarController;
 import interface_adapter.view_shop.ShopViewModel;
 import interface_adapter.view_shop.ShopViewModelListener;
 
 import java.awt.*;
-import java.net.URL;
+import java.awt.image.BufferedImage;
+import java.io.File;
 
 import javax.swing.*;
 
@@ -20,23 +24,17 @@ public class ShopView extends JPanel
 
     private final JLabel currentAvatarLabel = new JLabel("Currently equipped: None", SwingConstants.CENTER);
 
-    private final ImageIcon avatarA =
-            loadIcon("images/avatarA.png", 150, 150);
+    private final JLabel coinLabel = new JLabel("Coins: 0", SwingConstants.CENTER);
 
-    private final ImageIcon avatarB =
-            loadIcon("images/avatarB.png", 150, 150);
+    private final JLabel errorLabel = new JLabel("", SwingConstants.CENTER);
 
-    private final ImageIcon avatarC =
-            loadIcon("images/avatarC.png", 150, 150);
+    private final JPanel avatarPanel = new JPanel();
 
-    private final JButton btnAvatarA = Y2KStyle.button("Equip");
-    private final JButton btnAvatarB = Y2KStyle.button("Equip");
-    private final JButton btnAvatarC = Y2KStyle.button("Equip");
+    private EquipAvatarController equipAvatarController;
+    private PurchaseAvatarController purchaseAvatarController;
+
 
     private Runnable homeAction = () -> {};
-    private Runnable equipAvatarAAction = () -> {};
-    private Runnable equipAvatarBAction = () -> {};
-    private Runnable equipAvatarCAction = () -> {};
 
     public ShopView(ShopViewModel viewModel) {
         this.viewModel = viewModel;
@@ -49,35 +47,12 @@ public class ShopView extends JPanel
         homeButton.addActionListener(
                 event -> homeAction.run());
 
-        btnAvatarA.addActionListener(event -> {
-            equipAvatarAAction.run();
-        });
-
-        btnAvatarB.addActionListener(event -> {
-            equipAvatarBAction.run();
-        });
-
-        btnAvatarC.addActionListener(event -> {
-            equipAvatarCAction.run();
-        });
 
         this.viewModel.addListener(this);
     }
 
     public void setHomeAction(Runnable action) {
         this.homeAction = action;
-    }
-
-    public void setEquipAvatarAAction(Runnable action) {
-        this.equipAvatarAAction = action;
-    }
-
-    public void setEquipAvatarBAction(Runnable action) {
-        this.equipAvatarBAction = action;
-    }
-
-    public void setEquipAvatarCAction(Runnable action) {
-        this.equipAvatarCAction = action;
     }
 
     private JPanel buildWindow() {
@@ -96,27 +71,24 @@ public class ShopView extends JPanel
                 Y2KStyle.titleBar("StudyQuest - Shop", homeButton),
                 BorderLayout.NORTH);
 
-        JPanel avatarPanel = new JPanel(new GridLayout(1, 3, 15, 15));
-
-        avatarPanel.setBackground(Y2KStyle.SILVER);
+        avatarPanel.setLayout(new GridLayout(2, 3, 20, 20));
+        avatarPanel.setOpaque(false);
 
         avatarPanel.setBorder(
                 BorderFactory.createEmptyBorder(20, 20, 20, 20));
-
-        avatarPanel.add(buildAvatarCard("Avatar A", avatarA, btnAvatarA));
-        avatarPanel.add(buildAvatarCard("Avatar B", avatarB, btnAvatarB));
-        avatarPanel.add(buildAvatarCard("Avatar C", avatarC, btnAvatarC));
 
         JLabel wardrobeTitle = new JLabel(
                 "Wardrobe", SwingConstants.CENTER);
 
         wardrobeTitle.setFont(new Font("SansSerif", Font.BOLD, 28));
 
-        JPanel header = new JPanel(new GridLayout(2, 1, 0, 10));
+        JPanel header = new JPanel(new GridLayout(4, 1, 0, 8));
         header.setBackground(Y2KStyle.SILVER);
 
         header.add(wardrobeTitle);
         header.add(currentAvatarLabel);
+        header.add(coinLabel);
+        header.add(errorLabel);
 
         JPanel content = new JPanel(new BorderLayout(0, 15));
 
@@ -130,32 +102,63 @@ public class ShopView extends JPanel
         return window;
     }
 
-    private JPanel buildAvatarCard(String name,
-                                   ImageIcon image,
-                                   JButton equipButton) {
+    private JPanel buildAvatarCard(Avatar avatar, boolean is_purchased) {
+        JPanel card = new JPanel(new BorderLayout(10, 10));
 
-        JPanel card = new JPanel(new BorderLayout(0, 10));
+        // Avatar name
+        JLabel nameLabel = new JLabel(
+                avatar.getAvatarName(),
+                SwingConstants.CENTER
+        );
 
-        card.setBackground(Y2KStyle.SILVER);
+        // Avatar image
+        ImageIcon icon = loadIcon(avatar.getImgPath(), 175, 175);
 
-        card.setBorder(BorderFactory.createCompoundBorder(Y2KStyle.raised(),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)));
+        if (!is_purchased) {
+            icon = greyOutImage(icon);
+        }
 
-        JLabel imageLabel = new JLabel(image);
+        JLabel imageLabel = new JLabel(icon);
+
         imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
-        JLabel nameLabel = new JLabel(name);
-        nameLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        nameLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
+        if (is_purchased) {
 
-        JPanel details = new JPanel(new GridLayout(2, 1, 0, 8));
-        details.setBackground(Y2KStyle.SILVER);
+            // Equip button
+            JButton equipButton = Y2KStyle.button("Equip");
 
-        details.add(nameLabel);
-        details.add(equipButton);
+            Avatar currentAvatar =
+                    viewModel.getState().getCurrentAvatar();
 
+            boolean isEquipped = currentAvatar != null
+                    && avatar.getAvatarName().equals(
+                    currentAvatar.getAvatarName());
+
+            if (isEquipped) {
+                equipButton.setText("Equipped");
+                equipButton.setEnabled(false);
+            }
+
+            equipButton.addActionListener(e -> {
+                equipAvatarController.execute(avatar.getAvatarName());
+            });
+
+            card.add(equipButton, BorderLayout.SOUTH);
+
+        } else {
+
+            // Purchase button
+            JButton purchaseButton = Y2KStyle.button("Purchase");
+
+            purchaseButton.addActionListener(e -> {
+                purchaseAvatarController.execute(avatar.getAvatarName());
+            });
+
+            card.add(purchaseButton, BorderLayout.SOUTH);
+        }
+
+        card.add(nameLabel, BorderLayout.NORTH);
         card.add(imageLabel, BorderLayout.CENTER);
-        card.add(details, BorderLayout.SOUTH);
 
         return card;
     }
@@ -168,24 +171,74 @@ public class ShopView extends JPanel
         return new ImageIcon(scaledImage);
     }
 
+    private ImageIcon greyOutImage(ImageIcon icon) {
+
+        int width = icon.getIconWidth();
+        int height = icon.getIconHeight();
+
+        BufferedImage image = new BufferedImage(
+                width, height, BufferedImage.TYPE_INT_ARGB);
+
+        Graphics2D g = image.createGraphics();
+
+        g.drawImage(icon.getImage(), 0, 0, null);
+
+        g.setComposite(AlphaComposite.SrcAtop.derive(0.6f));
+
+        g.setColor(Color.GRAY);
+        g.fillRect(0, 0, width, height);
+
+        g.dispose();
+
+        return new ImageIcon(image);
+    }
+
     @Override
     public void stateChanged() {
+        Avatar currentAvatar = viewModel.getState().getCurrentAvatar();
 
-        String currentAvatar = viewModel.getState().getCurrentAvatar().getAvatarName();
+        currentAvatarLabel.setText(
+                "Currently equipped: " +
+                        (currentAvatar == null
+                                ? "None"
+                                : currentAvatar.getAvatarName())
+        );
 
-        currentAvatarLabel.setText("Currently equipped: " + (currentAvatar == null ? "None" : currentAvatar));
+        coinLabel.setText("Coins: " + viewModel.getState().getCoins());
 
-        boolean isAvatarA = "avatarA".equals(currentAvatar);
-        boolean isAvatarB = "avatarB".equals(currentAvatar);
-        boolean isAvatarC = "avatarC".equals(currentAvatar);
+        errorLabel.setText("Error: " + viewModel.getState().getError());
 
-        btnAvatarA.setText(isAvatarA ? "Equipped" : "Equip");
-        btnAvatarB.setText(isAvatarB ? "Equipped" : "Equip");
-        btnAvatarB.setText(isAvatarC ? "Equipped" : "Equip");
+        displayAvatars();
+    }
 
-        btnAvatarA.setEnabled(!isAvatarA);
-        btnAvatarB.setEnabled(!isAvatarB);
-        btnAvatarC.setEnabled(!isAvatarC);
+    public void setEquipAvatarController(EquipAvatarController controller) {
+        this.equipAvatarController = controller;
+    }
+
+    public void setPurchaseAvatarController(PurchaseAvatarController controller) {
+        this.purchaseAvatarController = controller;
+    }
+
+    private void displayAvatars() {
+
+        avatarPanel.removeAll();
+
+        for (Avatar avatar : viewModel.getState().getPurchasedAvatars()) {
+
+            JPanel avatarCard = buildAvatarCard(avatar, true);
+
+            avatarPanel.add(avatarCard);
+        }
+
+        for (Avatar avatar : viewModel.getState().getUnpurchasedAvatars()) {
+
+            JPanel avatarCard = buildAvatarCard(avatar, false);
+
+            avatarPanel.add(avatarCard);
+        }
+
+        avatarPanel.revalidate();
+        avatarPanel.repaint();
     }
 }
 

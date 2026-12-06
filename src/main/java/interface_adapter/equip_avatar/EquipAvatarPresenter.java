@@ -28,8 +28,11 @@ public class EquipAvatarPresenter implements EquipAvatarOutputBoundary {
     }
 
     @Override
-    public void prepareFailView(String error) {
-        // Prefer storing the error in ShopState and notifying the view.
-        System.err.println(error);
+    public void prepareFailView(String errorMessage) {
+        ShopState state = shopViewModel.getState();
+        state.setError(errorMessage);
+
+        shopViewModel.setState(state);
+        shopViewModel.firePropertyChanged();
     }
 }

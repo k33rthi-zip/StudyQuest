@@ -1,7 +1,9 @@
 package use_case.view_shop;
 
-import entity.Wardrobe;
+import entity.StudyCharacter;
 
 public interface ViewShopUserDataAccessInterface {
-    Wardrobe getCurrentWardrobe();
+
+    StudyCharacter getCharacter();
+
 }

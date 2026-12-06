@@ -1,6 +1,7 @@
 package use_case.view_shop;
 
 import entity.Avatar;
+import entity.StudyCharacter;
 import entity.User;
 import entity.Wardrobe;
 
@@ -20,21 +21,24 @@ public class ViewShopInteractor implements ViewShopInputBoundary {
 
     @Override
     public void execute() {
-        Wardrobe wardrobe = viewShopDataAccess.getCurrentWardrobe();
+        StudyCharacter character = viewShopDataAccess.getCharacter();
 
-        if (wardrobe == null) {
-            // TODO: change what this failview tells the user
-            outputBoundary.prepareFailView("Wardrobe not made.");
+        if (character == null) {
+            outputBoundary.prepareFailView("No character found.");
             return;
         }
 
-        Avatar currentAvatar = wardrobe.getCurrentAvatar();
-        List<Avatar> purchasedAvatars = wardrobe.getPurchasedAvatars();
-        List<Avatar> unpurchasedAvatars = wardrobe.getUnpurchasedAvatars();
+        Wardrobe wardrobe = character.getWardrobe();
 
-        ViewShopOutputData outputData = new ViewShopOutputData(currentAvatar, purchasedAvatars, unpurchasedAvatars);
+        ViewShopOutputData outputData =
+                new ViewShopOutputData(
+                        wardrobe.getCurrentAvatar(),
+                        wardrobe.getPurchasedAvatars(),
+                        wardrobe.getUnpurchasedAvatars()
+                );
 
         outputBoundary.prepareSuccessView(outputData);
+
     }
 }
 

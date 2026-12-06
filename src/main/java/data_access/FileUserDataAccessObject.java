@@ -11,6 +11,7 @@ import entity.StudyCharacter;
 import entity.Wardrobe;
 import entity.Avatar;
 
+import use_case.purchase_avatar.PurchaseAvatarUserDataAccessInterface;
 import use_case.signup.SignupUserDataAccessInterface;
 import use_case.login.LoginUserDataAccessInterface;
 import use_case.logout.LogoutUserDataAccessInterface;
@@ -47,6 +48,7 @@ public class FileUserDataAccessObject
         CompleteTaskUserDataAccessInterface,
         SortTasksUserDataAccessInterface,
         EquipAvatarUserDataAccessInterface,
+        PurchaseAvatarUserDataAccessInterface,
         CompleteTaskCharacterDataAccessInterface {
 
     private final Map<String, User> users =
@@ -357,7 +359,6 @@ public class FileUserDataAccessObject
                 storedWardrobe.getAsJsonArray("unpurchasedAvatars"));
 
         return Wardrobe.fromStoredState(
-                currentAvatarName,
                 purchasedNames,
                 unpurchasedNames);
     }

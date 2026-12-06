@@ -26,7 +26,10 @@ public class ViewShopPresenter implements ViewShopOutputBoundary {
 
     @Override
     public void prepareFailView(String errorMessage) {
-        // TODO: complete a FailView
-        return;
+        ShopState state = viewModel.getState();
+        state.setError(errorMessage);
+
+        viewModel.setState(state);
+        viewModel.firePropertyChanged();
     }
 }

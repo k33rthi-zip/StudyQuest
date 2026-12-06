@@ -9,7 +9,8 @@ public class ViewShopOutputData {
     private final List<Avatar> purchasedAvatars;
     private final List<Avatar> unpurchasedAvatars;
 
-    public ViewShopOutputData(Avatar currentAvatar, List<Avatar> purchasedAvatars, List<Avatar> unpurchasedAvatars) {
+    public ViewShopOutputData(Avatar currentAvatar, List<Avatar> purchasedAvatars,
+                              List<Avatar> unpurchasedAvatars) {
         this.currentAvatar = currentAvatar;
         this.purchasedAvatars = purchasedAvatars;
         this.unpurchasedAvatars = unpurchasedAvatars;
@@ -26,5 +27,4 @@ public class ViewShopOutputData {
     public List<Avatar> getUnpurchasedAvatars() {
         return unpurchasedAvatars;
     }
-
 }

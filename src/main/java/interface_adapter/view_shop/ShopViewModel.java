@@ -10,7 +10,7 @@ import java.util.List;
  * The View Model for the Shop View.
  */
 public class ShopViewModel {
-    public static final String VIEW_NAME = "view_shopt";
+    public static final String VIEW_NAME = "view_shop";
 
     private ShopState state = new ShopState();
 

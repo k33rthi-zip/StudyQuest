@@ -31,7 +31,7 @@ public class EquipAvatarInteractor implements EquipAvatarInputBoundary {
 
         Wardrobe wardrobe = character.getWardrobe();
 
-        Avatar selectedAvatar = wardrobe.getAvatar(inputData.getAvatarName());
+        Avatar selectedAvatar = wardrobe.getPurchasedAvatar(inputData.getAvatarName());
 
         if (selectedAvatar == null) {
             presenter.prepareFailView(

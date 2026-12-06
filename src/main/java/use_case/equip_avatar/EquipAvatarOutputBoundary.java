@@ -11,7 +11,7 @@ public interface EquipAvatarOutputBoundary {
     void prepareSuccessView(EquipAvatarOutputData outputData);
 
     /**
-     * Prepares the failure view for the Login Use Case.
+     * Prepares the failure view for the Equip Avatar Use Case.
      * @param errorMessage the explanation of the failure
      */
     void prepareFailView(String errorMessage);

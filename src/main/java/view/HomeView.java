@@ -10,12 +10,14 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import java.awt.Font;
 import javax.swing.SwingConstants;
 
 public class HomeView extends JPanel {
 
     public static final String VIEW_NAME = "home";
 
+    private static final Font MENU_FONT = new Font("Tahoma", Font.PLAIN, 19);
     private final JButton taskManagerButton = Y2KStyle.button("Task Manager");
     private final JButton shopButton = Y2KStyle.button("Shop");
     private final JButton logOutButton = Y2KStyle.compactButton("Log Out");
@@ -54,6 +56,12 @@ public class HomeView extends JPanel {
             profileButton.addActionListener(event -> profileAction.run());
             studyModeButton.addActionListener(event -> studyModeAction.run());
             affirmationButton.addActionListener(event -> affirmationAction.run());
+
+            for (JButton button : new JButton[] {taskManagerButton, shopButton, profileButton,
+                                                 studyModeButton, affirmationButton}) {
+                button.setFont(MENU_FONT);
+            }
+
     }
 
     public void setTaskManagerAction(Runnable action) {
@@ -104,7 +112,7 @@ public class HomeView extends JPanel {
 
         final JPanel section = new JPanel(new BorderLayout());
         section.setBackground(Y2KStyle.SILVER);
-        section.setBorder(Y2KStyle.section("Main Menu"));
+//        section.setBorder(Y2KStyle.section("Main Menu"));
         section.add(grid, BorderLayout.CENTER);
         section.add(buildSidePanel(), BorderLayout.EAST);
         return section;

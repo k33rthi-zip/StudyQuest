@@ -31,6 +31,9 @@ public class Main {
                     .addLoginView()
                     .addLoginUseCase()
                     .addAccountNavigation()
+                    .addAffirmationView()
+                    .addGenerateAffirmationUseCase()
+                    .addConnectSpotifyUseCase()
                     .build();
             application.setSize(1100, 760);
             application.setLocationRelativeTo(null);

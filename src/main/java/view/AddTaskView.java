@@ -36,7 +36,7 @@ import interface_adapter.sort_tasks.SortTasksController;
 
 public class AddTaskView extends JPanel implements AddTaskViewModelListener {
 
-    private static final String FIRST_TASK_HINT = "Create your first task! Fill in the form and click Add Task.";
+    private static final String FIRST_TASK_HINT = "Create your first task by filling in the task information and click Add Task.";
     private static final Color STRIPE = new Color(232, 238, 248);
 
     private final AddTaskViewModel viewModel;

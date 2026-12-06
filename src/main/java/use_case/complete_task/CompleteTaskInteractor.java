@@ -40,9 +40,9 @@ public class CompleteTaskInteractor implements CompleteTaskInputBoundary {
         final int coins = CoinRewardCalculator.calculate(task.getPriority(), task.getDueDate(), today);
         final int daysEarly = CoinRewardCalculator.daysEarly(task.getDueDate(), today);
 
+        characterDataAccess.addCoins(coins);
         task.markComplete();
         dataAccess.updateTask(task);
-        characterDataAccess.addCoins(coins);
 
         presenter.prepareSuccessView(new CompleteTaskOutputData(task.getTitle(), coins,
                 characterDataAccess.getCoins(), daysEarly, upcomingTasks()));

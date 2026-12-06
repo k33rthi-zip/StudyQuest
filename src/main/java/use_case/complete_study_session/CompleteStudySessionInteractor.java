@@ -71,6 +71,8 @@ public class CompleteStudySessionInteractor
 
         user.getCharacter().addCoins(coinsEarned);
 
+        userDataAccessObject.saveCurrentUser();
+
         int totalCoins = user.getCharacter().getCoins();
 
         // Prepare output data

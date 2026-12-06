@@ -25,7 +25,6 @@ public class Main {
                     .addViewAccountUseCase()
                     .addShopView()
                     .addEquipAvatarUseCase()
-                    .addPurchaseAvatarUseCase()
                     .addSignupView()
                     .addSignupUseCase()
                     .addLoginView()

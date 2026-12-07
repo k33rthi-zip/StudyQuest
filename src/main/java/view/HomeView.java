@@ -62,7 +62,7 @@ public class HomeView extends JPanel {
     studyModeButton.addActionListener(event -> studyModeAction.run());
     affirmationButton.addActionListener(event -> affirmationAction.run());
 
-    for (JButton button : new JButton[]{taskManagerButton, shopButton, profileButton,
+    for (JButton button : new JButton[] {taskManagerButton, shopButton, profileButton,
         studyModeButton, affirmationButton}) {
       button.setFont(MENU_FONT);
     }

@@ -8,6 +8,7 @@ import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.JLabel;
 
 /**
  * The view for the Home page: the main menu that links to the other pages.
@@ -20,6 +21,7 @@ public class HomeView extends JPanel {
   private final JButton taskManagerButton = Y2kStyle.button("Task Manager");
   private final JButton shopButton = Y2kStyle.button("Shop");
   private final JButton logOutButton = Y2kStyle.compactButton("Log Out");
+  private final JLabel coinLabel = new JLabel("Coins: 100");
   private final JButton profileButton = Y2kStyle.button("Profile");
   private final JButton studyModeButton =
       Y2kStyle.button("Study Mode");
@@ -78,6 +80,15 @@ public class HomeView extends JPanel {
   }
 
   /**
+   * Updates the coin balance shown in the title bar.
+   *
+   * @param coins the character's current coin balance
+   */
+  public void setCoins(int coins) {
+    coinLabel.setText("Coins: " + coins);
+  }
+
+  /**
    * Sets what the Shop button does and makes sure the button is enabled.
    *
    * @param action the code to run when the button is clicked
@@ -107,7 +118,7 @@ public class HomeView extends JPanel {
         BorderFactory.createEmptyBorder(3, 3, 3, 3)));
     window.setPreferredSize(new Dimension(960, 680));
 
-    window.add(Y2kStyle.titleBar("StudyQuest - Home", logOutButton), BorderLayout.NORTH);
+    window.add(Y2kStyle.titleBar("StudyQuest - Home", coinLabel, logOutButton), BorderLayout.NORTH);
     window.add(buildMenu(), BorderLayout.CENTER);
     return window;
   }

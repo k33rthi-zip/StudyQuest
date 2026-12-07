@@ -49,6 +49,8 @@ import interfaceadapter.viewaccount.ViewAccountPresenter;
 import interfaceadapter.viewaccount.ViewAccountViewModel;
 import interfaceadapter.viewshop.ShopViewModel;
 import java.awt.CardLayout;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.nio.file.Path;
 import java.util.List;
 import javax.swing.JFrame;
@@ -201,10 +203,25 @@ public class AppBuilder {
           StudyModeViewModel.VIEW_NAME
       );
     });
+    // Refresh the coin balance every time the Home page is shown, so changes made
+    // elsewhere (tasks, study sessions, shop) are reflected here.
+    homeView.addComponentListener(new ComponentAdapter() {
+      @Override
+      public void componentShown(ComponentEvent event) {
+        refreshHomeCoins();
+      }
+    });
 
     cardPanel.add(homeView, HomeView.VIEW_NAME);
 
     return this;
+  }
+
+  private void refreshHomeCoins() {
+    final User currentUser = userDataAccessObject.getCurrentUser();
+    if (currentUser != null) {
+      homeView.setCoins(currentUser.getCharacter().getCoins());
+    }
   }
 
   /**

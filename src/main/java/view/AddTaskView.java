@@ -47,7 +47,7 @@ public class AddTaskView extends JPanel implements AddTaskViewModelListener {
   private final JTextField titleField = new JTextField(22);
   private final JTextField dueField = new JTextField(10);
   private final JComboBox<String> priorityBox =
-      new JComboBox<>(new String[]{"Low", "Mid", "High"});
+      new JComboBox<>(new String[] {"Low", "Mid", "High"});
   private final JTextArea noteArea = new JTextArea(3, 22);
   private final DefaultTableModel tableModel =
       new DefaultTableModel(TaskRowFormatter.COLUMN_NAMES, 0) {
@@ -61,7 +61,7 @@ public class AddTaskView extends JPanel implements AddTaskViewModelListener {
   private final JButton addButton = Y2kStyle.button("Add Task");
   private final JButton completeButton = Y2kStyle.button("Complete Task");
   private final JComboBox<String> sortBox =
-      new JComboBox<>(new String[]{SortTasksController.DUE_DATE, SortTasksController.PRIORITY});
+      new JComboBox<>(new String[] {SortTasksController.DUE_DATE, SortTasksController.PRIORITY});
   private final JButton backButton = Y2kStyle.compactButton("Back to Dashboard >");
   private Runnable backToDashboardAction = () -> {
   };

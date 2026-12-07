@@ -39,7 +39,11 @@ public class PurchaseAvatarInteractor implements PurchaseAvatarInputBoundary {
 
     Avatar selectedAvatar = wardrobe.getUnpurchasedAvatar(inputData.getAvatarName());
 
-    if (character.getCoins() < selectedAvatar.getPrice()) {
+    if (selectedAvatar == null){
+      presenter.prepareFailView("Selected Avatar is null.");
+      return;
+    }
+    else if (character.getCoins() < selectedAvatar.getPrice()) {
       presenter.prepareFailView(
           "You do not have enough coins to purchase "
               + selectedAvatar.getAvatarName() + "'s avatar");

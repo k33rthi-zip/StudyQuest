@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -256,6 +257,18 @@ public final class Y2kStyle {
    * @return the title bar panel
    */
   public static JPanel titleBar(String title, JButton rightButton) {
+    return titleBar(title, null, rightButton);
+  }
+
+  /**
+   * Creates a title bar with an optional coin label right after the title.
+   *
+   * @param title the title text shown on the left
+   * @param coinLabel the coin label shown next to the title, or null for none
+   * @param rightButton the button shown on the right, or null for none
+   * @return the title bar panel
+   */
+  public static JPanel titleBar(String title, JLabel coinLabel, JButton rightButton) {
 
     final JPanel bar = new JPanel(new BorderLayout(8, 0));
 
@@ -273,7 +286,18 @@ public final class Y2kStyle {
     text.setFont(TITLE_FONT);
     text.setForeground(BACKGROUND);
 
-    bar.add(text, BorderLayout.CENTER);
+    if (coinLabel != null) {
+      coinLabel.setForeground(GOLD);
+      coinLabel.setFont(COIN_FONT);
+
+      final JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 0));
+      left.setOpaque(false);
+      left.add(text);
+      left.add(coinLabel);
+      bar.add(left, BorderLayout.CENTER);
+    } else {
+      bar.add(text, BorderLayout.CENTER);
+    }
 
     if (rightButton != null) {
       styleButton(rightButton);

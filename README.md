@@ -276,6 +276,55 @@ Students often struggle with motivation, procrastination, and consistent study h
 - 2b. The system cannot record the selection → system reports an error → use case ends.
 
 **Success Outcome:** The avatar addition is recorded and the price of the avatar is deducted from coin balance.
+
+### Use Case 12: Track Coin Balance on Home Page
+**Primary Actor:** Student
+**Precondition:** The student has logged into their account, and is on the Home Page.
+**Trigger:** The student wants to immediately see their coin balance to determine if they can go to the Shop to purchase
+any avatars.
+
+**Main Success Scenario:** 
+
+1. The student has either increased their coin balance by completing a study session or task or decreased it by 
+purchasing an avatar previously. 
+2. The student wants to see their current coin balance when navigating back to the home page.
+3. After verifying their coin balance, the student can have clarity whether they may want to proceed with buying an item 
+from the shop.
+
+**Success Outcome:** The student is able to view their coin balance as soon as their balance increases or decreases.
+
+### Use Case 13: Affirmation Space For Positivity
+**Primary Actor:** Student
+**Secondary Actor:** Affirmation Generator API
+**Precondition:** Student has navigated to the home page.
+**Trigger:** Student has clicked the Affirmation Space button.
+
+**Main Success Scenario:** 
+1. The student clicks on the Affirmation Space, which brings them to a new window where they see a screen saying
+"Press the button for an affirmation!"
+2. The student clicks the "Generate Affirmation" button.
+3. The student sees an affirmation generated on the screen.
+
+**Extensions:**
+3a. The student does not see an affirmation generated → system reports an error likely due to poor internet connection
+→ student reruns program → sees affirmation
+
+**Success Outcome:** The student is able to view an affirmation and self-esteem is boosted.
+
+### Use Case 14: Get Multiple Affirmations
+**Primary Actor: Student**
+**Secondary Actor: Affirmation Generator API**
+**Precondition:** The student is in the Affirmation Space and has generated an affirmation. 
+**Trigger:** The student clicks the "generate affirmation" more than once.
+
+**Main Success Scenario:**
+1. The student has navigated to the Affirmation Space page, and has already generated an affirmation.
+2. The student wants more than one affirmation, and clicks "generate affirmation" again
+3. Student is able to see a new random affirmation after every time they click the button.
+
+**Success Outcome:** The student is able to get more than one randomly generated affirmation and their positivity and 
+self-esteem is boosted.
+
 ---
 
 ## Minimal Viable Product (MVP)
@@ -285,7 +334,7 @@ Students often struggle with motivation, procrastination, and consistent study h
 | Keerthi     | # 1, 2, 3          |
 | Vishwa      | # 10, 11           |
 | Arwa        | # 4, 5, 6, 7, 8, 9 |
-| Member      | #                  |
+| Sarah       | # 12, 13, 14       |
 | Member      | #                  |
 
 ---
@@ -412,6 +461,40 @@ The Spotify integration follows Clean Architecture by separating API communicati
 
 ---
 
+### Random Affirmation Generator API
+
+**API Name:** Affirmations API (affirmations.dev)
+
+**Documentation:** [Affirmations API Documentation](https://www.affirmations.dev/)
+
+**How it is used in the program:**
+The Affirmations API is used in the Affirmation Space, which is a part of StudyQuest a student can navigate to on the
+right side of the Home Page. When a student clicks "Generate Affirmation," the application requests a new affirmation 
+and displays it on screen.
+The API is free and does not require an account, API key, or authorization.
+
+**API Endpoints**
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `https://www.affirmations.dev/` | Retrieve one random affirmation |
+
+**Example Response**
+
+```json
+{"affirmation": "I know you'll sort it out"}
+```
+
+**Limitations**
+- Internet connection required
+- Pool of affirmations is finite, so eventually student may receive the same affirmation.
+
+The Affirmation Space follows Clean Architecture by separating 
+API communication (`AffirmationDataAccessObject`) from the business logic of the Affirmation Space For Positivity
+and Get Multiple Affirmations use cases.
+
+---
+
 ## Design Diagrams
 
 ### UML Class Diagram
@@ -422,7 +505,8 @@ The Spotify integration follows Clean Architecture by separating API communicati
 
 ## How to Run
 
-TO DO [Instructions for running the program.]
+Navigate to the Main.java file in /src/main/java/app and run the program from there.
+
 ---
 
 ## Notes

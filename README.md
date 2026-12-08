@@ -649,7 +649,7 @@ and Get Multiple Affirmations use cases.
 
 **Run the tests:** In IntelliJ, right-click the `src/test/java` folder and choose **Run 'Tests in 'java''**.
 
-**Check code style:** Follow the [CSC207 course notes](https://github.com/k33rthi-zip/207-course-notes/blob/main/code-style-and-documentation.md) to set up the CSC207 Checks, then run them on the whole project.
+**Check code style:** Follow the [CSC207 course notes](https://github.com/CSC207-UofT/207-course-notes/blob/main/code-style-and-documentation.md) to set up the CSC207 Checks, then run them on the whole project.
 
 
 ---

@@ -325,6 +325,92 @@ from the shop.
 **Success Outcome:** The student is able to get more than one randomly generated affirmation and their positivity and 
 self-esteem is boosted.
 
+### Use Case 15: Create Account (Sign Up)
+
+**Primary Actor:** Student  
+**Precondition:** The student does not have an existing StudyQuest account.  
+**Trigger:** The student clicks the Sign Up button.
+
+**Main Success Scenario:**
+
+1. Student clicks the Sign Up button.
+2. System displays a registration form requesting a username and password.
+3. Student enters the required information.
+4. System validates the username and password.
+5. System verifies that the username is unique.
+6. System creates and saves the new account with a hashed password.
+7. System displays the successful account creation.
+
+**Extensions:**
+
+- 4a. The username or password does not meet the requirements → the system displays an error message and allows the student to try again.
+- 5a. The username already exists → the system rejects the registration and asks the student to choose another username.
+
+**Success Outcome:** A new StudyQuest account is successfully created and saved.
+
+
+### Use Case 16: Log In
+
+**Primary Actor:** Student  
+**Precondition:** The student has an existing StudyQuest account.  
+**Trigger:** The student clicks the Log In button.
+
+**Main Success Scenario:**
+
+1. Student clicks the Log In button.
+2. System displays the username and password fields.
+3. Student enters their credentials.
+4. System verifies the username and password against the existing account.
+5. System loads the student's saved account data, including tasks, coins, and character customization.
+6. System redirects the student to the main dashboard.
+
+**Extensions:**
+
+- 4a. The username does not exist or the password is incorrect → the system displays an error message and allows the student to try again.
+
+**Success Outcome:** The student successfully logs into their account and can continue their saved progress.
+
+
+### Use Case 17: View Account
+
+**Primary Actor:** Student  
+**Precondition:** The student is logged into their StudyQuest account.  
+**Trigger:** The student opens the Profile Page.
+
+**Main Success Scenario:**
+
+1. Student opens the Profile Page.
+2. System retrieves the current student's account information.
+3. System displays the student's account information and current character.
+4. System displays the student's Spotify connection status.
+5. Student can return to the main dashboard.
+
+**Success Outcome:** The student can successfully view their account information, character, and Spotify connection status.
+
+
+### Use Case 18: Connect Spotify
+
+**Primary Actor:** Student  
+**Precondition:** The student is logged into StudyQuest and has not connected a Spotify account.  
+**Trigger:** The student clicks the Connect Spotify button on the Profile Page.
+
+**Main Success Scenario:**
+
+1. Student opens the Profile Page.
+2. Student clicks the Connect Spotify button.
+3. System redirects the student to Spotify's authorization page.
+4. Student grants permission to connect their Spotify account.
+5. System completes the authorization process and associates the Spotify connection with the student's StudyQuest account.
+6. System updates the Profile Page to display Spotify Connected.
+7. Student can access the supported Spotify music playback features during study sessions.
+
+**Extensions:**
+
+- 4a. The student cancels or denies authorization → the Spotify account remains disconnected.
+- 5a. The connection cannot be completed → the system allows the student to retry.
+- 1a. The student has already connected a Spotify account → the system displays Spotify Connected instead of the Connect Spotify button.
+
+**Success Outcome:** The student's Spotify account is successfully connected to StudyQuest, enabling supported music playback during study sessions.
 ---
 
 ## Minimal Viable Product (MVP)
@@ -335,7 +421,7 @@ self-esteem is boosted.
 | Vishwa      | # 10, 11           |
 | Arwa        | # 4, 5, 6, 7, 8, 9 |
 | Sarah       | # 12, 13, 14       |
-| Member      | #                  |
+| Esther      | # 15, 16, 17, 18   |
 
 ---
 
@@ -387,6 +473,59 @@ Represents an individual timed study session initiated by a student. It encapsul
 - `calculateCoins()`
 - `checkPriority()`
 
+### Entity 4: User
+
+Represents a registered StudyQuest user. It encapsulates the user's account credentials, study character, and personal tasks.
+
+**Attributes**
+
+- `username` (`String`): The unique username of the user.
+- `passwordHash` (`String`): The hashed password used for authentication.
+- `character` (`StudyCharacter`): The study character associated with the user.
+- `tasks` (`List<Task>`): The collection of tasks belonging to the user.
+
+**Methods**
+
+- `getUsername()`: Returns the user's username.
+- `getPasswordHash()`: Returns the stored password hash for data persistence.
+- `verifyPassword(String inputPassword)`: Verifies whether the provided password matches the stored password hash.
+- `getCharacter()`: Returns the user's study character.
+- `getTasks()`: Returns the user's task collection.
+- `addTask(Task task)`: Adds a new task to the user's task collection.
+- `fromStoredHash(String username, String passwordHash, StudyCharacter character, List<Task> tasks)`: Reconstructs a user from previously saved account data without hashing the stored password hash again.
+
+**Business Rules**
+
+- Each user must have a unique username.
+- Passwords are stored as hashes rather than plain text.
+- The provided password must match the stored password hash for successful authentication.
+- Each user has their own study character and task collection.
+- User data and progress are preserved across application sessions through JSON storage.
+
+### Entity 5: StudyCharacter
+
+Represents the user's virtual study character. It encapsulates the character's coin balance and wardrobe, supporting the reward system and avatar customization features.
+
+**Attributes**
+
+- `coins` (`int`): The current coin balance of the character.
+- `wardrobe` (`Wardrobe`): The wardrobe associated with the character, containing avatar customization information.
+
+**Methods**
+
+- `getCoins()`: Returns the character's current coin balance.
+- `getWardrobe()`: Returns the character's wardrobe.
+- `addCoins(int amount)`: Adds the specified number of coins to the character's balance.
+- `spendCoins(int amount)`: Deducts the specified number of coins if the character has sufficient balance and returns whether the transaction is successful.
+- `canAfford(int price)`: Determines whether the character has enough coins to afford an item.
+
+**Business Rules**
+
+- Completing eligible tasks and study sessions earns coins.
+- Coins can be spent on avatar customization items.
+- A character must have sufficient coins to complete a purchase.
+- Unsuccessful purchases do not deduct coins.
+- The character's coin balance and wardrobe information are preserved across application sessions.
 ### Entity 4: Wardrobe
 
 Entity to manage the user's avatars and help handle the equip avatar and purchase avatar use cases.
@@ -511,4 +650,20 @@ Navigate to the Main.java file in /src/main/java/app and run the program from th
 
 ## Notes
 
-[Any additional notes]
+### Data Persistence — JSON Storage
+
+StudyQuest uses local JSON storage to preserve user data across application sessions. The `FileUserDAO` class uses Google Gson to serialize and deserialize user data.
+
+The following information is stored:
+
+- User account information
+- Hashed passwords
+- User tasks and their completion status
+- Earned coins
+- Character customization and wardrobe information
+
+When a user creates an account or updates their progress, the corresponding data is saved to the local JSON file. When the user logs in again, the system reconstructs the saved user data, allowing the user to continue their previous progress.
+
+For security purposes, passwords are stored as hashes rather than plain text. Temporary file replacement is also used to reduce the risk of data corruption during saving.
+
+The JSON storage implementation is located in the Data Access layer, following the principles of Clean Architecture and maintaining separation between business logic and data persistence.

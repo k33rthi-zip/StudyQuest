@@ -429,12 +429,38 @@ self-esteem is boosted.
 
 ### Entity 1: Task
 
+Represents an individual task created by a student. It encapsulates the task's title, due date, priority, note and completion status.
+
 **Attributes**
 
-- Priority level
-- Date
-- Boolean Completed
+- `id`: The unique identifier of the task.
+- `title`: The title of the task.
+- `dueDate`: The date by which the task is due.
+- `priority`: The priority level of the task (1 = Low, 2 = Mid, 3 = High).
+- `note`: An optional note describing the task.
+- `completed`: Whether the task has been completed.
 
+**Methods**
+
+- `getId()`: Returns the task's unique identifier.
+- `getTitle()`: Returns the task's title.
+- `getDueDate()`: Returns the task's due date.
+- `getPriority()`: Returns the task's priority level.
+- `getNote()`: Returns the task's note.
+- `isCompleted()`: Determines whether the task has been completed.
+- `markComplete()`: Marks the task as completed.
+- `isOverdue(today)`: Determines whether the task is overdue relative to the given date.
+
+**Business Rules**
+
+- A task must have a title that is not blank.
+- A task must have a due date.
+- Priority must be 1, 2 or 3.
+- A task starts out incomplete.
+- A task with no note is given an empty note.
+- A task is overdue only if it is not completed and its due date is before today.
+
+- 
  ### Entity 2: StudySession
 
 Represents an individual timed study session initiated by a student. It encapsulates the session's duration, progress, completion status and reward calculation.

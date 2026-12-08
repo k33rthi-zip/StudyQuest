@@ -427,13 +427,7 @@ self-esteem is boosted.
 
 ## Entities
 
-### Entity 1: 
-
-**Attributes**
-
-- Coins
-
-### Entity 2: Task
+### Entity 1: Task
 
 **Attributes**
 
@@ -441,7 +435,7 @@ self-esteem is boosted.
 - Date
 - Boolean Completed
 
- ### Entity 3: StudySession
+ ### Entity 2: StudySession
 
 Represents an individual timed study session initiated by a student. It encapsulates the session's duration, progress, completion status and reward calculation.
 
@@ -473,7 +467,7 @@ Represents an individual timed study session initiated by a student. It encapsul
 - `calculateCoins()`
 - `checkPriority()`
 
-### Entity 4: User
+### Entity 3: User
 
 Represents a registered StudyQuest user. It encapsulates the user's account credentials, study character, and personal tasks.
 
@@ -502,7 +496,7 @@ Represents a registered StudyQuest user. It encapsulates the user's account cred
 - Each user has their own study character and task collection.
 - User data and progress are preserved across application sessions through JSON storage.
 
-### Entity 5: StudyCharacter
+### Entity 4: StudyCharacter
 
 Represents the user's virtual study character. It encapsulates the character's coin balance and wardrobe, supporting the reward system and avatar customization features.
 
@@ -526,7 +520,9 @@ Represents the user's virtual study character. It encapsulates the character's c
 - A character must have sufficient coins to complete a purchase.
 - Unsuccessful purchases do not deduct coins.
 - The character's coin balance and wardrobe information are preserved across application sessions.
-### Entity 4: Wardrobe
+
+
+### Entity 5: Wardrobe
 
 Entity to manage the user's avatars and help handle the equip avatar and purchase avatar use cases.
 
@@ -545,7 +541,7 @@ Entity to manage the user's avatars and help handle the equip avatar and purchas
 - `getPurchasedAvatar()`: Returns the Avatar by searching its name in the purchasedAvatars.
 - `getUnpurchasedAvatar()`: Returns the Avatar by searching its name in the unpurchasedAvatars.
 
-### Entity 5: Avatar
+### Entity 6: Avatar
 
 Represents an avatar in the Shop.
 
@@ -638,13 +634,23 @@ and Get Multiple Affirmations use cases.
 
 ### UML Class Diagram
 
+
 ### Sequence Diagrams
 
 ---
 
 ## How to Run
 
-Navigate to the Main.java file in /src/main/java/app and run the program from there.
+**Requirements:** Java 11 or newer, and Maven.
+
+1. Clone the repo and open it in IntelliJ as a Maven project.
+2. Open `src/main/java/app/Main.java` and run it.
+3. A application will pop up where you can interact with our program by first logging in/signing up for an account.
+
+**Run the tests:** In IntelliJ, right-click the `src/test/java` folder and choose **Run 'Tests in 'java''**.
+
+**Check code style:** Follow the [CSC207 course notes](https://github.com/CSC207-UofT/207-course-notes/blob/main/code-style-and-documentation.md) to set up the CSC207 Checks, then run them on the whole project.
+
 
 ---
 

@@ -234,7 +234,50 @@ Students often struggle with motivation, procrastination, and consistent study h
 
 **Success Outcome:** Study music is paused without interrupting the student's study session or countdown.
 
-### Use Case 10: Track Coin Balance on Home Page
+### Use Case 10: Equip Avatar
+
+**Primary Actor:** Student
+**Precondition:** The student is logged in and currently in the shop view with one avatar already equipped. 
+**Trigger:** The student clicks the equip button on an avatar they own.
+
+**Main Success Scenario:**
+
+1. The user selects a new avatar.
+2. The user equips the new avatar.
+3. The system checks if the user is able to equip that avatar.
+4. The system records the change in avatars.
+5. The system shows the user their new current avatar.
+
+**Extensions:**
+
+- 2a. The user has not unlocked the avatar yet → system reports an error → use case ends.
+- 2b. The system cannot record the selection → system reports an error → use case ends.
+
+**Success Outcome:** The user is able to equip any of their purchased avatars and record that change.
+
+### Use Case 11: Purchase Avatar
+
+**Primary Actor:** Student
+**Precondition:** The student is logged in and currently in the shop view viewing their unpurchased avatars and has enough coins to purchase a new one.
+**Trigger:** The student clicks the purchase button on an avatar they don't own.
+
+**Main Success Scenario:**
+
+1. The user selects an unpurchased avatar. 
+2. The user buys the unpurchased avatar. 
+3. The system checks if the user is able to afford the avatar. 
+4. The system records the purchase. 
+5. The system shows the purchased avatar is an available avatar to equip (now own purchased avatar - Use Case 11).
+
+
+**Extensions:**
+
+- 2a. The user cannot afford the avatar → system reports insufficient funds → use case ends.
+- 2b. The system cannot record the selection → system reports an error → use case ends.
+
+**Success Outcome:** The avatar addition is recorded and the price of the avatar is deducted from coin balance.
+
+### Use Case 12: Track Coin Balance on Home Page
 **Primary Actor:** Student
 **Precondition:** The student has logged into their account, and is on the Home Page.
 **Trigger:** The student wants to immediately see their coin balance to determine if they can go to the Shop to purchase
@@ -250,7 +293,7 @@ from the shop.
 
 **Success Outcome:** The student is able to view their coin balance as soon as their balance increases or decreases.
 
-### Use Case 11: Affirmation Space For Positivity
+### Use Case 13: Affirmation Space For Positivity
 **Primary Actor:** Student
 **Secondary Actor:** Affirmation Generator API
 **Precondition:** Student has navigated to the home page.
@@ -268,7 +311,7 @@ from the shop.
 
 **Success Outcome:** The student is able to view an affirmation and self-esteem is boosted.
 
-### Use Case 12: Get Multiple Affirmations
+### Use Case 14: Get Multiple Affirmations
 **Primary Actor: Student**
 **Secondary Actor: Affirmation Generator API**
 **Precondition:** The student is in the Affirmation Space and has generated an affirmation. 
@@ -286,13 +329,13 @@ self-esteem is boosted.
 
 ## Minimal Viable Product (MVP)
 
-| Team Member | MVP Use Case |
-|-------------|--------------|
-| Keerthi     | # 1, 2, 3      |
-| Vishwa      | #      |
-| Arwa        | # 4, 5, 6, 7, 8, 9|
-| Sarah     | # 10, 11, 12   |
-| Member      | #      |
+| Team Member | MVP Use Case       |
+|-------------|--------------------|
+| Keerthi     | # 1, 2, 3          |
+| Vishwa      | # 10, 11           |
+| Arwa        | # 4, 5, 6, 7, 8, 9 |
+| Sarah       | # 12, 13, 14       |
+| Member      | #                  |
 
 ---
 
@@ -344,6 +387,39 @@ Represents an individual timed study session initiated by a student. It encapsul
 - `calculateCoins()`
 - `checkPriority()`
 
+### Entity 4: Wardrobe
+
+Entity to manage the user's avatars and help handle the equip avatar and purchase avatar use cases.
+
+**Attributes**
+
+- `currentAvatar`: The avatar that is currently equipped.
+- `purchasedAvatars`: The avatars that the user owns and is able to equip.
+- `unpurchasedAvatars`: The avatars the user doesn't own and can't equip.
+
+**Methods**
+- `equipAvatar()`: Switches the currentAvatar value to the avatar being passed in.
+- `getCurrentAvatar()`: Returns the avatar currently equipped.
+- `getPurchasedAvatars()`: Returns the list of owned/purchased avatars.
+- `getUnpurchasedAvatars()`: Returns the list of avatars the user has yet to purchase.
+- `purchaseAvatar()`: Moves an avatar from the unpurchasedAvatars to purchasedAvatars.
+- `getPurchasedAvatar()`: Returns the Avatar by searching its name in the purchasedAvatars.
+- `getUnpurchasedAvatar()`: Returns the Avatar by searching its name in the unpurchasedAvatars.
+
+### Entity 5: Avatar
+
+Represents an avatar in the Shop.
+
+**Attributes**
+
+- `avatarName`: The name of the avatar.
+- `imgPath`: The path to find the image of the avatar in files.
+- `price`: The price to buy the avatar.
+
+**Methods**
+- `getAvatarName()`: Returns the name of the avatar.
+- `getImgPath()`: Returns the path to find the avatar's image.
+- `getPrice()`: Returns the price of the avatar.
 ---
 
 ## API Usage

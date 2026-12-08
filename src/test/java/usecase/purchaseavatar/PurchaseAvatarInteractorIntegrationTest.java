@@ -1,20 +1,22 @@
 package usecase.purchaseavatar;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import dataaccess.InMemoryPurchaseAvatarDataAccessObject;
 import dataaccess.InMemoryViewAccountDataAccessObject;
 import entity.StudyCharacter;
 import entity.User;
 import entity.Wardrobe;
+import java.util.ArrayList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-
 /**
- * Integration tests for the Purchase Avatar interactor working with
- * real data access objects. Only the presenter is a test stand-in.
+ * Integration tests for the Purchase Avatar interactor working with real data access objects.
+ *
+ * <p>Only the presenter is replaced with a test stand-in.
  */
 class PurchaseAvatarInteractorIntegrationTest {
 
@@ -24,10 +26,9 @@ class PurchaseAvatarInteractorIntegrationTest {
   private PurchaseAvatarInputBoundary interactor;
 
   /**
-   * Records what the interactor told the presenter.
+   * Records which presenter method the interactor called.
    */
-  private static final class RecordingPresenter
-      implements PurchaseAvatarOutputBoundary {
+  private static final class RecordingPresenter implements PurchaseAvatarOutputBoundary {
 
     private PurchaseAvatarOutputData success;
     private String error;
@@ -45,13 +46,15 @@ class PurchaseAvatarInteractorIntegrationTest {
     }
   }
 
+  /**
+   * Initializes the entities, data access objects, presenter, and interactor before each test.
+   */
   @BeforeEach
   void setUp() {
     wardrobe = new Wardrobe();
     character = new StudyCharacter(200, wardrobe);
 
-    User user = new User(
-        "student", "password", character, new ArrayList<>());
+    User user = new User("student", "password", character, new ArrayList<>());
 
     InMemoryViewAccountDataAccessObject viewAccountDao =
         new InMemoryViewAccountDataAccessObject(user);
@@ -63,8 +66,12 @@ class PurchaseAvatarInteractorIntegrationTest {
     interactor = new PurchaseAvatarInteractor(dao, presenter);
   }
 
+  /**
+   * Verifies that an unpurchased avatar can be successfully purchased
+   * and moved to the purchased avatars list.
+   */
   @Test
-  void successTest_avatarIsPurchased() {
+  void successTestAvatarIsPurchased() {
     interactor.execute(new PurchaseAvatarInputData("Otis"));
 
     assertNull(presenter.error);
@@ -74,8 +81,12 @@ class PurchaseAvatarInteractorIntegrationTest {
     assertNull(wardrobe.getUnpurchasedAvatar("Otis"));
   }
 
+  /**
+   * Verifies that purchasing an avatar deducts the correct number of coins
+   * and that the presenter receives the updated coin balance.
+   */
   @Test
-  void successTest_coinBalanceIsUpdated() {
+  void successTestCoinBalanceIsUpdated() {
     interactor.execute(new PurchaseAvatarInputData("Otis"));
 
     assertNull(presenter.error);
@@ -85,8 +96,12 @@ class PurchaseAvatarInteractorIntegrationTest {
     assertEquals(100, presenter.success.getCoins());
   }
 
+  /**
+   * Verifies that purchasing an avatar updates the purchased and unpurchased
+   * avatar lists in both the wardrobe and output data.
+   */
   @Test
-  void successTest_avatarOwnershipIsUpdated() {
+  void successTestAvatarOwnershipIsUpdated() {
     int purchasedCount = wardrobe.getPurchasedAvatars().size();
     int unpurchasedCount = wardrobe.getUnpurchasedAvatars().size();
 
@@ -95,21 +110,19 @@ class PurchaseAvatarInteractorIntegrationTest {
     assertNull(presenter.error);
     assertNotNull(presenter.success);
 
-    assertEquals(purchasedCount + 1,
-        wardrobe.getPurchasedAvatars().size());
+    assertEquals(purchasedCount + 1, wardrobe.getPurchasedAvatars().size());
+    assertEquals(unpurchasedCount - 1, wardrobe.getUnpurchasedAvatars().size());
 
-    assertEquals(unpurchasedCount - 1,
-        wardrobe.getUnpurchasedAvatars().size());
-
-    assertEquals(purchasedCount + 1,
-        presenter.success.getPurchasedAvatars().size());
-
-    assertEquals(unpurchasedCount - 1,
-        presenter.success.getUnpurchasedAvatars().size());
+    assertEquals(purchasedCount + 1, presenter.success.getPurchasedAvatars().size());
+    assertEquals(unpurchasedCount - 1, presenter.success.getUnpurchasedAvatars().size());
   }
 
+  /**
+   * Verifies that the user can purchase multiple avatars when sufficient
+   * coins are available.
+   */
   @Test
-  void successTest_userPurchasesMultipleAvatars() {
+  void successTestUserPurchasesMultipleAvatars() {
     interactor.execute(new PurchaseAvatarInputData("Otis"));
 
     assertNull(presenter.error);
@@ -131,8 +144,12 @@ class PurchaseAvatarInteractorIntegrationTest {
     assertEquals(0, presenter.success.getCoins());
   }
 
+  /**
+   * Verifies that a purchase fails when the user has insufficient coins
+   * and that the wardrobe and coin balance remain unchanged.
+   */
   @Test
-  void failureTest_insufficientCoins() {
+  void failureTestInsufficientCoins() {
     interactor.execute(new PurchaseAvatarInputData("Otis"));
     interactor.execute(new PurchaseAvatarInputData("June"));
 
@@ -151,15 +168,16 @@ class PurchaseAvatarInteractorIntegrationTest {
 
     assertEquals(0, character.getCoins());
 
-    assertEquals(purchasedCount,
-        wardrobe.getPurchasedAvatars().size());
-
-    assertEquals(unpurchasedCount,
-        wardrobe.getUnpurchasedAvatars().size());
+    assertEquals(purchasedCount, wardrobe.getPurchasedAvatars().size());
+    assertEquals(unpurchasedCount, wardrobe.getUnpurchasedAvatars().size());
   }
 
+  /**
+   * Verifies that an already purchased avatar cannot be purchased
+   * and that ownership and coin balance remain unchanged.
+   */
   @Test
-  void failureTest_alreadyPurchasedAvatarCannotBePurchased() {
+  void failureTestAlreadyPurchasedAvatarCannotBePurchased() {
     int purchasedCount = wardrobe.getPurchasedAvatars().size();
     int unpurchasedCount = wardrobe.getUnpurchasedAvatars().size();
 
@@ -170,15 +188,16 @@ class PurchaseAvatarInteractorIntegrationTest {
 
     assertEquals(200, character.getCoins());
 
-    assertEquals(purchasedCount,
-        wardrobe.getPurchasedAvatars().size());
-
-    assertEquals(unpurchasedCount,
-        wardrobe.getUnpurchasedAvatars().size());
+    assertEquals(purchasedCount, wardrobe.getPurchasedAvatars().size());
+    assertEquals(unpurchasedCount, wardrobe.getUnpurchasedAvatars().size());
   }
 
+  /**
+   * Verifies that an avatar cannot be purchased twice and that a duplicate
+   * purchase does not deduct additional coins.
+   */
   @Test
-  void failureTest_avatarCannotBePurchasedTwice() {
+  void failureTestAvatarCannotBePurchasedTwice() {
     interactor.execute(new PurchaseAvatarInputData("Otis"));
 
     assertNull(presenter.error);
@@ -194,12 +213,15 @@ class PurchaseAvatarInteractorIntegrationTest {
 
     assertEquals(100, character.getCoins());
 
-    assertEquals(purchasedCount,
-        wardrobe.getPurchasedAvatars().size());
+    assertEquals(purchasedCount, wardrobe.getPurchasedAvatars().size());
   }
 
+  /**
+   * Verifies that a nonexistent avatar cannot be purchased and that
+   * the wardrobe and coin balance remain unchanged.
+   */
   @Test
-  void failureTest_nonexistentAvatarCannotBePurchased() {
+  void failureTestNonexistentAvatarCannotBePurchased() {
     int purchasedCount = wardrobe.getPurchasedAvatars().size();
     int unpurchasedCount = wardrobe.getUnpurchasedAvatars().size();
 
@@ -210,15 +232,15 @@ class PurchaseAvatarInteractorIntegrationTest {
 
     assertEquals(200, character.getCoins());
 
-    assertEquals(purchasedCount,
-        wardrobe.getPurchasedAvatars().size());
-
-    assertEquals(unpurchasedCount,
-        wardrobe.getUnpurchasedAvatars().size());
+    assertEquals(purchasedCount, wardrobe.getPurchasedAvatars().size());
+    assertEquals(unpurchasedCount, wardrobe.getUnpurchasedAvatars().size());
   }
 
+  /**
+   * Verifies that an empty avatar name is rejected without deducting coins.
+   */
   @Test
-  void failureTest_emptyAvatarName() {
+  void failureTestEmptyAvatarName() {
     interactor.execute(new PurchaseAvatarInputData(""));
 
     assertNotNull(presenter.error);
@@ -227,19 +249,20 @@ class PurchaseAvatarInteractorIntegrationTest {
     assertEquals(200, character.getCoins());
   }
 
+  /**
+   * Verifies that purchasing an avatar does not automatically change
+   * the currently equipped avatar.
+   */
   @Test
-  void successTest_currentAvatarRemainsUnchanged() {
-    String currentAvatarName =
-        wardrobe.getCurrentAvatar().getAvatarName();
+  void successTestCurrentAvatarRemainsUnchanged() {
+    String currentAvatarName = wardrobe.getCurrentAvatar().getAvatarName();
 
     interactor.execute(new PurchaseAvatarInputData("Otis"));
 
     assertNull(presenter.error);
     assertNotNull(presenter.success);
-
     assertNotNull(wardrobe.getPurchasedAvatar("Otis"));
 
-    assertEquals(currentAvatarName,
-        wardrobe.getCurrentAvatar().getAvatarName());
+    assertEquals(currentAvatarName, wardrobe.getCurrentAvatar().getAvatarName());
   }
 }
